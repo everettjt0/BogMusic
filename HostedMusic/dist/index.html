@@ -1,0 +1,3072 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#191919">
+<meta name="referrer" content="no-referrer">
+<meta name="youtube-converter-origin" content="">
+<title>Music</title>
+<style>
+  :root { color-scheme: dark; font: 16px -apple-system, BlinkMacSystemFont, sans-serif; background: #191919; color: #f2f2f2; }
+  * { box-sizing: border-box; }
+  body { max-width: 640px; margin: auto; padding: max(24px,env(safe-area-inset-top)) 18px 180px; }
+  header, .actions, .row { display: flex; align-items: center; gap: 12px; }
+  header { justify-content: space-between; }
+  #browse-header { margin-bottom: 12px; }
+  #nav-profile { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; flex: none; }
+  #nav-profile .glyph { width: 32px; height: 32px; }
+  #nav-profile img { width: 46px; height: 46px; object-fit: cover; border-radius: 50%; }
+  #page-title { margin: 0; }
+  h1 { font-size: 34px; letter-spacing: -.04em; margin: 0 0 12px; }
+  h2 { font-size: 17px; }
+  button, input, select { font: inherit; color: inherit; }
+  button, select, input { background: #2c2c2c; border: 0; border-radius: 12px; padding: 12px; }
+  input, select { width: 100%; margin: 5px 0; }
+  small, #status { color: #bcbcbc; }
+  .row, .row[aria-current="true"] { text-align: left; width: 100%; margin: 0; min-height: 54px; padding: 4px 8px; background: transparent; }
+  .art { position: relative; display: grid; place-items: center; width: 46px; height: 46px; flex: 0 0 46px; background: #414141; border-radius: 9px; overflow: hidden; }
+  .art img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+  .meta { min-width: 0; }
+  .meta span, .meta small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [hidden] { display: none !important; }
+  footer { position: fixed; z-index: 2; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: min(100%, 640px); background: #151515; padding: 8px 12px max(8px, env(safe-area-inset-bottom)); }
+  footer.keyboard-covered { visibility: hidden; }
+  .mini { display: flex; align-items: center; background: #343434; border-radius: 12px; }
+  #open-player { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0;
+    text-align: left; padding: 6px; background: transparent; }
+  button:disabled { opacity: .55; }
+  .icon { background: transparent; min-width: 44px; min-height: 44px; }
+  nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 6px; }
+  nav button { padding-inline: 2px; background: transparent; color: #bfbfbf; font-size: 13px; }
+  nav button[aria-current="page"] { color: #fff; background: #383838; }
+  .glyph { display: block; width: 24px; height: 24px; flex: none; pointer-events: none;
+    fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .icon, #expanded-toggle, #refresh { display: inline-grid; place-items: center; }
+  #phone-import, #import-album-page { margin: 12px 0 18px; padding: 16px; border-radius: 14px; background: #262626; }
+  .import-header { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .import-header h1 { margin: 0; }
+  #phone-import input { margin-bottom: 12px; }
+  .import-sources { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 10px; }
+  .import-sources button { flex: 1 1 auto; min-height: 44px; }
+  #import-filename { margin: 0 0 16px; color: #bfbfbf; overflow-wrap: anywhere; }
+  #phone-import-form { margin-top: 20px; }
+  #import-album-step label { display: block; margin-top: 12px; }
+  #import-album-step select { width: 100%; margin-bottom: 12px; }
+  #import-preview { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px; margin-bottom: 18px; border-radius: 12px; background: #191919; }
+  #import-preview-toggle { width: 44px; height: 44px; padding: 0; border-radius: 50%; background: #eee; color: #222; }
+  #import-preview input { width: 100%; margin: 0; }
+  .youtube-link-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  #phone-import .youtube-link-row input { flex: 1; min-width: 0; margin: 0; }
+  #add-youtube-link { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; }
+  #phone-import [type="file"] { max-width: 100%; }
+  #browse.picking-tracks > :not(#track-picker) { display: none; }
+  #profile-navigation { position: relative; margin-left: auto; }
+  #profile-menu { position: absolute; z-index: 20; right: 0; top: calc(100% + 6px);
+    min-width: 140px; padding: 6px; border-radius: 12px; background: #303030;
+    box-shadow: 0 6px 18px #0008; }
+  #profile-menu button { display: block; width: 100%; min-height: 44px; text-align: left; background: transparent; }
+  .liked-art { background: #535353; color: #f4f4f4; }
+  #playlist-hero { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:12px 16px; padding:16px; margin:12px 0; border-radius:14px;
+    background:linear-gradient(145deg,#505050,#292929); }
+  #playlist-hero .liked-art .glyph { width: 50%; height: 50%; }
+  #playlist-hero strong { display:block; font-size:clamp(20px,6vw,34px); overflow-wrap:anywhere; margin:4px 0; }
+  #album-detail-artist:not([hidden]), #playlist-count { display:block; }
+  #album-detail-artist:not([hidden]) + #playlist-count { margin-top:4px; }
+  #cover-button { padding:0; background:transparent; }
+  #cover-button:disabled { opacity: 1; }
+  #cover-button .art { width:clamp(80px,27vw,144px); height:auto; aspect-ratio:1; }
+  #playlist-form { margin: 8px 0; }
+  #refresh { display: inline-flex; gap: 7px; }
+  #refresh .glyph { width: 18px; height: 18px; }
+  nav .glyph { margin: 0 auto 4px; }
+  nav button[aria-current="page"] .glyph { color: #e9e9e9; }
+  #expanded-toggle .glyph { width: 30px; height: 30px; }
+  .toggle-pause, [data-playing] .toggle-play { display: none; }
+  [data-playing] .toggle-pause { display: block; }
+  .art > .glyph { opacity: .8; }
+  #expanded { position: fixed; inset: 0; z-index: 1; overflow-y: auto; background: #151515;
+    padding: max(10px, env(safe-area-inset-top)) 24px calc(84px + env(safe-area-inset-bottom)); }
+  .expanded-content { max-width: 420px; margin: auto; }
+  .expanded-header { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center;
+    text-align: center; color: #bfbfbf; font-size: 12px; font-weight: 650; letter-spacing: .06em; }
+  #expanded-art { width: min(100%, max(170px, calc(100dvh - 310px))); margin: 12px auto 18px; }
+  #expanded-art .art { width: 100%; height: auto; aspect-ratio: 1; background: #343434; font-size: 48px; }
+  #expanded-title { font-size: 28px; margin: 0 0 4px; overflow-wrap: anywhere; }
+  #expanded-artist { margin: 0 0 15px; color: #bfbfbf; }
+  input[type="range"] {
+    --progress: 0%;
+    appearance: none;
+    -webkit-appearance: none;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to right, #bababa 0 var(--progress), #4b4b4b var(--progress) 100%);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -4px;
+    border-radius: 50%;
+    background: #d2d2d2;
+  }
+  input[type="range"]::-moz-range-track { height: 6px; border-radius: 999px; background: #4b4b4b; }
+  input[type="range"]::-moz-range-progress { height: 6px; border-radius: 999px; background: #bababa; }
+  input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #d2d2d2; }
+  input[type="range"]:disabled { opacity: .55; }
+  .times { display: flex; justify-content: space-between; color: #bfbfbf; font-size: 13px; }
+  .transport { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 12px; }
+  .transport button { font-size: 20px; }
+  #expanded-toggle { width: 58px; height: 58px; border-radius: 50%; background: #fff; color: #151515; }
+  .remember { display: block; margin: 12px 0; }
+  .remember input { width: auto; margin-right: 6px; }
+  #profile-panel form { background: #262626; border-radius: 14px; padding: 18px; }
+  #profile-panel form > label:not(.remember) { display: block; margin-bottom: 4px; }
+  #profile-panel input:not([type="checkbox"]) { margin-bottom: 14px; }
+  #profile-panel form > button { width: 100%; margin-top: 8px; min-height: 44px; }
+  #profile-panel button[type="submit"], #phone-import button[type="submit"], #playlist-form button[type="submit"] { background: #535353; color: #fff; }
+  #auth-gate { position: fixed; inset: 0; overflow: auto; display: grid; place-items: center; background: #191919; padding: 24px; }
+  .auth-card { width: min(100%, 380px); padding: 26px; border-radius: 24px; background: #262626; }
+  .auth-card h1 { margin: 0 0 20px; }
+  .auth-card button { display: block; width: 100%; min-height: 44px; margin-top: 10px; border-radius: 24px; }
+  #preview-sign-in, #welcome-login, #profile-login [type="submit"] { background: #e5e5e5; color: #191919; font-weight: 700; }
+  .profile-intro { text-align: center; padding: 16px 0 4px; }
+  .profile-intro h2 { margin: 6px 0 0; }
+  #account-email { margin: 0 0 8px; color: #dedede; opacity: .92; font-size: 14px; overflow-wrap: anywhere; }
+  #profile-avatar { position: relative; width: 168px; height: 168px; border-radius: 50%; background: #414141; display: inline-grid; place-items: center; overflow: hidden; }
+  #profile-avatar .glyph { width: 76px; height: 76px; }
+  #profile-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #profile-username { font-size: 24px; font-weight: 700; overflow-wrap: anywhere; background: transparent; }
+  #listening-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  #listening-stats div { background: #262626; padding: 14px; border-radius: 14px; overflow-wrap: anywhere; }
+  #listening-stats dt { color: #bfbfbf; font-size: 13px; }
+  #listening-stats dd { margin: 6px 0 0; font-weight: 650; }
+  #playlist-tools { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding-left: 6px; }
+  #playlist-tools button { min-height: 44px; }
+  #playlist-play { border-radius: 50%; width: 44px; padding: 0; background: #eee; color: #171717; }
+  #collection-more { background: transparent; }
+  #playlist-shuffle { color: white; background: transparent; }
+  #playlist-shuffle[aria-pressed="true"] { color: #43d978; }
+  .collection-sort { position: relative; margin-left: auto; }
+  #track-sort { min-height: 44px; display: flex; align-items: center; gap: 8px; background: transparent; }
+  #track-sort-options { position: absolute; right: 0; top: 100%; z-index: 5; min-width: 120px; background: #292929; padding: 4px; border-radius: 8px; }
+  #track-sort-options button { display: block; width: 100%; text-align: left; }
+  .songs-heading { display: flex; align-items: center; gap: 8px; }
+  #playlist-edit { background: transparent; padding: 6px; }
+  #track-picker { padding: 12px; border-radius: 14px; background: #262626; margin-bottom: 12px; }
+  #track-picker input[type="checkbox"] { width: auto; flex: none; }
+  .editable-track { display: flex; align-items: center; gap: 4px; }
+  .editable-track > .row { flex: 1; min-width: 0; }
+  .editable-track > .icon { padding: 4px; min-width: 36px; }
+
+  #stat-song .art { float: left; width: 32px; height: 32px; margin-right: 7px; }
+  #stat-song small { display: block; font-weight: 400; }
+  .track-grip { touch-action: none; cursor: grab; }
+  .editable-track[data-insert="before"] { box-shadow: inset 0 3px #eee; }
+  .editable-track[data-insert="after"] { box-shadow: inset 0 -3px #eee; }
+  .track-ghost { position: fixed; z-index: 20; pointer-events: none; opacity: .88; }
+  #playlist-tools button:not(#track-sort), #playlist-back, #library-back,
+  #browse form button[aria-label] { min-width: 44px; min-height: 44px; padding: 0; place-items: center; }
+  #playlist-tools button:not(#track-sort):not([hidden]), #playlist-back:not([hidden]),
+  #library-back:not([hidden]), #browse form button[aria-label] { display: inline-grid; }
+  #profile-panel form > button[aria-label] { width: 44px; margin-right: 8px; }
+  nav .glyph { margin: 0 auto; }
+  #add-menu, #new-album-dialog, #new-playlist-dialog { background: #242424; color: #fff; border: 1px solid #494949; border-radius: 16px; width: min(340px, calc(100% - 40px)); box-sizing: border-box; }
+  #add-menu::backdrop, #new-album-dialog::backdrop, #new-playlist-dialog::backdrop { background: #0009; }
+  #add-menu form, #new-album-form, #playlist-form { display: grid; gap: 10px; }
+  #add-menu h2, #new-album-form h2, #new-album-form p, #playlist-form h2, #playlist-form p { margin: 0; }
+  #new-album-form input, #playlist-form input { width: 100%; box-sizing: border-box; }
+  #home-recent > section { margin: 0 0 24px; }
+  #home-recent h2 { margin: 0 0 10px; font-size: 18px; }
+  #home-recent p { margin: 0; color: #bdbdbd; font-size: 14px; }
+  .home-cards { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(104px, 32vw, 152px); gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; margin-inline: -18px; padding: 2px 18px 7px; scroll-padding-inline: 18px; }
+  .home-cards button { display: grid; gap: 7px; min-width: 0; padding: 7px; text-align: left; scroll-snap-align: start; }
+  .home-cards button > :first-child { width: 100%; height: auto; aspect-ratio: 1; }
+  .home-cards button > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.track-line { display:grid; grid-template-columns:minmax(0,1fr) 44px; align-items:center; }
+.track-line > .row { min-width:0; }
+.hold-song { touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+.home-cards .hold-song { touch-action: auto; }
+.track-more { width:44px; height:44px; padding:0; background:transparent; }
+.sheet { position:fixed; inset:auto 0 0; margin:0 auto; width:min(100%,520px); max-width:100%; max-height:88dvh; overflow:auto; box-sizing:border-box; border:1px solid #393939; border-radius:24px 24px 0 0; background:#222; color:#fff; padding:20px 20px max(20px,env(safe-area-inset-bottom)); }
+.sheet::backdrop { background:#000a; }
+.sheet h2 { margin:0 0 14px; overflow-wrap:anywhere; }
+.sheet form, #music-sheet-body, .sheet-fields { display:grid; gap:10px; }
+.sheet label { display:grid; gap:6px; }
+.sheet button { min-height:44px; }
+.sheet input, .sheet select { min-width:0; width:100%; box-sizing:border-box; font-size:16px; }
+.sheet #music-sheet-close { background:transparent; }
+.sheet .danger { color:#ffb0ac; }
+.transport { gap:clamp(6px,3vw,18px); }
+.transport .icon { flex:0 0 44px; width:44px; min-width:0; }
+.transport [aria-pressed="true"] { color:#8ef0bd; }
+#artist-cover .art { border-radius:50%; width:min(28vw,144px); height:auto; aspect-ratio:1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  button, #track-picker .row {
+    transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+  }
+  button:not(:disabled):active, #track-picker .row:active { transform: scale(.97); }
+  dialog[open], #profile-menu:not([hidden]), #track-picker:not([hidden]),
+  #profile-login:not([hidden]), #youtube-import-form:not([hidden]) {
+    animation: music-enter 180ms cubic-bezier(.2,.75,.25,1) both;
+  }
+  dialog[open]::backdrop { animation: music-backdrop 180ms ease both; }
+  @keyframes music-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes music-backdrop { from { opacity: 0; } to { opacity: 1; } }
+}
+</style>
+<div id="browse" hidden>
+  <header id="browse-header"><h1 id="page-title">Home</h1>
+    <button type="button" id="playlist-back" hidden aria-label="Back to playlists" title="Back to playlists"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+    <button type="button" id="library-back" hidden aria-label="Back to library" title="Back to library"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+    <div id="profile-navigation">
+    <button type="button" class="icon" id="nav-profile" aria-expanded="false" aria-controls="profile-menu" aria-label="Profile" title="Profile"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M6 18a6.5 6.5 0 0 1 12 0"/></svg><img hidden alt=""></button>
+      <div id="profile-menu" hidden>
+        <button type="button" data-page="Profile">Profile</button>
+        <button type="button" data-page="Settings">Settings</button>
+      </div>
+    </div>
+  </header>
+  <section id="phone-import" hidden aria-labelledby="import-heading">
+    <div class="import-header">
+      <button type="button" class="icon" id="import-back" aria-label="Back to Profile"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <h1 id="import-heading" tabindex="-1">Import MP3</h1>
+    </div>
+    <div class="import-sources">
+      <button type="button" id="choose-import-file">Choose MP3s</button>
+      <button type="button" id="open-youtube-import" aria-expanded="false" disabled>Import from YouTube</button>
+    </div>
+    <p id="import-filename" role="status" hidden></p>
+    <form id="youtube-import-form" hidden>
+      <label for="youtube-link">YouTube links</label>
+      <div id="youtube-links">
+        <div class="youtube-link-row">
+          <input id="youtube-link" type="url" aria-label="YouTube link 1" maxlength="2048">
+          <button type="button" id="add-youtube-link" aria-label="Add another YouTube link"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+      </div>
+      <button type="submit">Convert to MP3</button>
+    </form>
+    <form id="phone-import-form">
+      <input id="import-file" type="file" accept=".mp3,audio/mpeg" multiple hidden>
+      <p id="youtube-draft" hidden></p>
+    <label id="draft-picker-label" hidden>Current draft <select id="draft-picker"></select></label>
+    <button type="button" id="remove-import-draft" hidden>Remove current draft</button>
+      <div id="import-preview" hidden>
+        <button type="button" id="import-preview-toggle" aria-label="Play preview">&#9654;</button>
+        <div>
+          <input id="import-preview-seek" type="range" min="0" max="0" step="any" value="0" aria-label="Preview position" disabled>
+          <div class="times"><span id="import-preview-elapsed">0:00</span><span id="import-preview-duration">0:00</span></div>
+        </div>
+        <audio id="import-preview-audio" preload="metadata" hidden></audio>
+      </div>
+      <label for="import-title">Song title</label>
+      <input id="import-title" maxlength="160" required>
+      <label for="import-artist">Artist</label>
+      <input id="import-artist" maxlength="160" placeholder="Optional">
+      <label for="import-artwork">Artwork</label>
+      <input id="import-artwork" type="file" accept="image/jpeg,image/png,image/webp">
+      <button type="submit" id="import-next">Next</button>
+    </form>
+    <p id="import-status" role="status"></p>
+  </section>
+  <section id="import-album-page" hidden aria-labelledby="import-album-heading">
+    <div class="import-header">
+      <button class="icon" type="button" id="import-album-back" aria-label="Back to song details"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <h1 id="import-album-heading" tabindex="-1">Album Options</h1>
+    </div>
+    <form id="import-album-step">
+        <label for="import-release">Release type</label>
+        <select id="import-release">
+          <option value="single">Single</option>
+          <option value="existing">Add to Existing Album</option>
+          <option value="new">Create New Album</option>
+        </select>
+        <label id="import-existing-album" hidden>Album <select id="import-album-id"></select></label>
+        <div id="import-new-album" hidden>
+          <label>Album name <input id="import-album-title" maxlength="120"></label>
+          <label>Album artist <input id="import-album-artist" maxlength="160"></label>
+          <label>Album cover <input id="import-album-cover" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        </div>
+        <button type="submit" id="finish-song-import">Import Song</button>
+    </form>
+  </section>
+  <input hidden type="search" id="search" aria-label="Search songs, artists, and albums" placeholder="Search songs, artists, and albums">
+  <div id="playlist-browser" hidden>
+    <input type="search" id="playlist-search" aria-label="Search albums and playlists" placeholder="Search albums and playlists">
+    <h2>Playlists</h2>
+    <div id="playlist-rows"></div>
+  </div>
+
+  <section id="playlist-hero" hidden aria-label="Collection details">
+    <button id="cover-button" type="button" aria-label="Playlist cover" disabled></button>
+    <div><small id="collection-kind">Playlist</small><strong id="playlist-title"></strong><small id="album-detail-artist" hidden></small><small id="playlist-count"></small></div>
+    <input id="cover-input" type="file" accept="image/*" hidden>
+    <div id="playlist-tools" hidden>
+    <button type="button" class="icon" id="playlist-play" aria-label="Play playlist"></button>
+    <button type="button" id="playlist-shuffle" aria-pressed="false" aria-label="Shuffle" title="Shuffle"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 4-2 5-4m2-4c2-3 3-4 5-4h3m-4-4 4 4-4 4"/></svg></button>
+    <button type="button" id="collection-more" aria-label="Collection settings"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+    </div>
+  </section>
+  <button id="artist-cover" class="icon" type="button" hidden aria-label="Change artist picture"></button>
+  <section id="home-recent" hidden></section>
+
+  <section id="library-collection" hidden></section>
+  <form id="track-picker" hidden>
+    <h1>Add Songs</h1>
+    <p id="pick-track-note" hidden>Songs from another album will move to this album.</p>
+    <p id="pick-track-status" role="status"></p>
+    <label for="pick-track-search">Search songs to add</label>
+    <input id="pick-track-search" type="search">
+    <div id="pick-track-results"></div>
+    <button type="submit" aria-label="Add selected" title="Add selected"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></button>
+    <button type="button" id="pick-track-cancel" aria-label="Cancel" title="Cancel"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </form>
+  <section id="guest-albums" hidden aria-label="Albums"></section>
+  <div class="songs-heading"><h2 id="section">Songs</h2><button type="button" id="playlist-edit" hidden aria-pressed="false" aria-label="Edit song order"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="m4 16 12-12 4 4L8 20H4z"/></svg></button><div class="collection-sort"><button type="button" id="track-sort" aria-expanded="false" aria-controls="track-sort-options"><span>Custom order</span><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg></button><div id="track-sort-options" hidden><button type="button" data-sort="Title">Title</button><button type="button" data-sort="Artist">Artist</button><button type="button" data-sort="Custom order">Custom</button></div></div></div>
+  <p id="status" role="status"></p>
+  <main id="songs"></main>
+  <section id="profile-panel" hidden aria-label="Account">
+    <div class="profile-intro">
+      <button type="button" id="profile-avatar" aria-label="Change profile picture"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><img alt="" hidden></button>
+      <input hidden type="file" id="avatar-file" accept="image/*">
+      <h2><button type="button" id="profile-username" title="Edit display name" aria-controls="profile-details" aria-expanded="false"></button></h2>
+      <p id="account-email"></p>
+    </div>
+    <dl id="listening-stats">
+      <div><dt>Most played song</dt><dd id="stat-song"></dd></div>
+      <div><dt>Most played artist</dt><dd id="stat-artist"></dd></div>
+      <div><dt>Total listening hours</dt><dd id="stat-total"></dd></div>
+      <div><dt>Listening hours in the past 7 days</dt><dd id="stat-week"></dd></div>
+    </dl>
+    <form id="profile-details" hidden>
+      <label for="display-name">Display name</label>
+      <input id="display-name" maxlength="160" required>
+      <button type="submit" aria-label="Save Name" title="Save Name"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></button>
+      <button type="button" id="cancel-name" aria-label="Cancel" title="Cancel"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </form>
+  </section>
+  <section id="settings-panel" hidden>
+    <button type="button" id="sign-out">Log Out</button>
+  </section>
+</div>
+<section id="expanded" hidden aria-labelledby="now-playing-heading">
+  <div class="expanded-content">
+    <div class="expanded-header">
+      <button class="icon" id="close-player" type="button" aria-label="Close Now Playing"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
+      <span id="now-playing-heading">NOW PLAYING</span>
+      <button class="icon track-more" id="player-more" type="button" aria-label="Song options"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h1m5 0h1m5 0h1" stroke-width="3"/></svg></button>
+    </div>
+    <div id="expanded-art"></div>
+    <h2 id="expanded-title"></h2>
+    <p id="expanded-artist"></p>
+    <input id="seek" type="range" min="0" max="0" step="any" value="0" aria-label="Playback position" disabled>
+    <div class="times"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
+    <div class="transport">
+      <button class="icon" id="player-shuffle" type="button" aria-pressed="false" aria-label="Shuffle"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c5 0 7-12 12-12h3m-4-4 4 4-4 4"/></svg></button>
+      <button class="icon" id="previous" type="button" aria-label="Previous track"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M5 5v14m14-14L9 12l10 7z"/></svg></button>
+      <button id="expanded-toggle" type="button" aria-label="Play"><svg class="glyph toggle-play" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8 4.8a1 1 0 0 1 1.55-.83l10.7 7.2a1 1 0 0 1 0 1.66l-10.7 7.2A1 1 0 0 1 8 19.2z"/></svg><svg class="glyph toggle-pause" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect fill="currentColor" stroke="none" x="6.5" y="4.5" width="4" height="15" rx="1.25"/><rect fill="currentColor" stroke="none" x="13.5" y="4.5" width="4" height="15" rx="1.25"/></svg></button>
+      <button class="icon" id="next" type="button" aria-label="Next track"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7z"/></svg></button>
+      <button class="icon" id="player-repeat" type="button" aria-pressed="false" aria-label="Repeat song"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 8H7a4 4 0 0 0-4 4m13-8 4 4-4 4M4 16h13a4 4 0 0 0 4-4m-13 0-4 4 4 4"/></svg></button>
+    </div>
+  </div>
+</section>
+<footer hidden>
+  <div class="mini" id="mini-player">
+    <button id="open-player" type="button" disabled>
+      <span id="current-art"></span>
+      <span class="meta"><span id="current-title">Nothing playing</span><small id="current-artist"></small></span>
+    </button>
+    <button class="icon" id="mini-toggle" type="button" aria-label="Play" disabled><svg class="glyph toggle-play" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8 4.8a1 1 0 0 1 1.55-.83l10.7 7.2a1 1 0 0 1 0 1.66l-10.7 7.2A1 1 0 0 1 8 19.2z"/></svg><svg class="glyph toggle-pause" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect fill="currentColor" stroke="none" x="6.5" y="4.5" width="4" height="15" rx="1.25"/><rect fill="currentColor" stroke="none" x="13.5" y="4.5" width="4" height="15" rx="1.25"/></svg></button>
+  </div>
+  <nav aria-label="Music">
+    <button type="button" data-page="Home" aria-current="page" aria-label="Home" title="Home"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
+    <button type="button" data-page="Search" aria-label="Search" title="Search"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+    <button type="button" data-page="Playlists" aria-label="Albums and Playlists" title="Albums and Playlists"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 5h17M3 10h17M3 15h8m5 3V14l4-1v4"/><circle cx="14.5" cy="18.5" r="1.5"/><circle cx="18.5" cy="17.5" r="1.5"/></svg></button>
+    <button type="button" id="open-add" aria-label="Add" title="Add" aria-haspopup="dialog"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  </nav>
+  <audio id="player" preload="metadata"></audio>
+</footer>
+<dialog id="add-menu" aria-labelledby="add-heading">
+  <form method="dialog">
+    <h2 id="add-heading">Add</h2>
+    <button type="button" id="new-playlist">New Playlist</button>
+    <button type="button" id="new-album">New Album</button>
+    <button type="button" id="add-import-song">Import Song</button>
+    <button>Cancel</button>
+  </form>
+</dialog>
+<dialog id="new-playlist-dialog" aria-labelledby="new-playlist-heading">
+  <form id="playlist-form">
+    <h2 id="new-playlist-heading">New Playlist</h2>
+    <label>Playlist name <input id="playlist-name" required maxlength="120"></label>
+    <button type="submit">Create Playlist</button>
+    <button type="button" id="cancel-playlist">Cancel</button>
+    <p role="status"></p>
+  </form>
+</dialog>
+<dialog id="new-album-dialog" aria-labelledby="new-album-heading">
+  <form id="new-album-form">
+    <h2 id="new-album-heading">New Album</h2>
+    <label>Album name <input name="title" required maxlength="120"></label>
+    <label>Artist <input name="artist" required maxlength="120"></label>
+    <button type="submit">Create Album</button>
+    <button type="button" id="cancel-new-album">Cancel</button>
+    <p role="status"></p>
+  </form>
+</dialog>
+<section id="auth-gate" aria-labelledby="auth-title">
+  <div class="auth-card">
+    <h1 id="auth-title" tabindex="-1">BogMusic</h1>
+    <div id="auth-welcome">
+      <button type="button" id="welcome-login">Log In</button>
+      <button type="button" id="welcome-create">Create Account</button>
+    </div>
+    <button type="button" id="preview-sign-in" hidden>Sign In to Preview</button>
+    <p id="profile-http" hidden>Open the HTTPS version of Music to sign in.</p>
+    <form id="profile-login" hidden>
+      <label for="profile-email">Email</label>
+      <input id="profile-email" type="email" autocomplete="username" required>
+      <label for="profile-password">Password</label>
+      <input id="profile-password" type="password" autocomplete="current-password" required>
+      <label class="remember"><input id="remember-account" type="checkbox" checked> Stay signed in on this device</label>
+      <button type="submit">Sign In</button>
+      <button type="button" id="profile-create">Create Account</button>
+    </form>
+    <p id="auth-status" role="status"></p>
+  </div>
+</section>
+<dialog id="music-sheet" class="sheet" aria-labelledby="music-sheet-title">
+  <h2 id="music-sheet-title"></h2>
+  <div id="music-sheet-body"></div>
+  <p id="music-sheet-status" role="status"></p>
+  <button type="button" id="music-sheet-close">Close</button>
+</dialog>
+<script>
+  const cloudUrl = 'https://fxqosxbirfbsuhdobloz.supabase.co';
+  const publishableKey = 'sb_publishable_aErlQmwEekTIccY_cokfkg_2F1tDXw3';
+  const tunnelPreview = location.hostname === 'courts-minute-holmes-guardian.trycloudflare.com' ||
+    (location.hostname.endsWith('.trycloudflare.com') && new URLSearchParams(location.search).get('preview') === 'iphone');
+  const deviceFramePreview = (location.hostname === '127.0.0.1' || location.protocol === 'file:') &&
+    new URLSearchParams(location.search).get('preview') === 'iphone';
+  const localPreview = tunnelPreview || deviceFramePreview;
+  let account = null;
+  let previewUnlocked = false;
+  let authFormOpen = false;
+  let renewing = null;
+  const sessionKey = 'music-account-v1';
+  function readRememberedSession() {
+    try { return localStorage.getItem(sessionKey); } catch { return null; }
+  }
+  let rememberedToken = localPreview ? null : readRememberedSession();
+  function rememberSession(token) {
+    rememberedToken = token;
+    try {
+      if (token) localStorage.setItem(sessionKey, token);
+      else localStorage.removeItem(sessionKey);
+    } catch {
+      byId('profile-status').textContent = 'This browser could not save your sign-in.';
+    }
+  }
+  const searchWords = new Map();
+  function words(value) {
+    const key = value || '';
+    if (!searchWords.has(key)) {
+      if (searchWords.size >= 4096) searchWords.clear();
+      searchWords.set(key, key.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) || []);
+    }
+    return searchWords.get(key);
+  }
+
+  function matchesSearch(query, ...fields) {
+    const terms = words(query);
+    if (!terms.length) return !query.trim();
+    return fields.some(field => {
+      const candidates = words(field);
+      return candidates.some((_, start) =>
+        terms.every((term, index) => candidates[start + index]?.startsWith(term)));
+    });
+  }
+  const byId = id => document.getElementById(id);
+  const footer = document.querySelector('footer');
+  const viewport = window.visualViewport;
+  function updateKeyboardCoverage() {
+    const field = document.activeElement;
+    const editing = field?.matches('textarea, [contenteditable="true"], input:not([readonly])') &&
+      !['button', 'checkbox', 'color', 'file', 'hidden', 'radio', 'range', 'reset', 'submit'].includes(field.type);
+    const viewportCovered = viewport && viewport.scale <= 1.05 &&
+      Math.max(window.innerHeight, document.documentElement.clientHeight) - viewport.height > 120;
+    footer.classList.toggle('keyboard-covered', Boolean(viewportCovered &&
+      (editing || footer.classList.contains('keyboard-covered'))));
+  }
+  viewport?.addEventListener('resize', updateKeyboardCoverage);
+  window.addEventListener('resize', updateKeyboardCoverage);
+  document.addEventListener('focusin', updateKeyboardCoverage);
+  document.addEventListener('focusout', () => requestAnimationFrame(updateKeyboardCoverage));
+  const player = byId('player');
+  const status = byId('status');
+  const search = byId('search');
+  const playlistSearch = byId('playlist-search');
+  let selectedPlaylist = null;
+  const sortModes = new Map();
+  let editingOrderKey = null;
+  let shuffleQueue = false;
+  let repeatSong = false;
+  let originalQueue = [];
+  let queuePlaylist = null;
+  let previewPlaying = false;
+  let playlistSaving = false;
+  const pickedTracks = new Set();
+  const activePlaylist = () => page === 'Playlists' && library.playlists.find(item => item.id === selectedPlaylist?.id);
+  let libraryDetail = null;
+  const viewSortKey = () => selectedPlaylist?.id || libraryDetail?.key || page;
+  const albumKey = song => song.albumId || JSON.stringify([song.album, song.artist]);
+  function libraryEntries(view) {
+    const albums = view === 'Albums';
+    const entries = new Map();
+    for (const song of library.songs) {
+      const keys = albums ? [albumKey(song)] : (song.artist || '').split(',').map(name => name.trim()).filter(Boolean);
+      for (const key of keys) {
+        const title = albums ? song.album : key;
+        if (key && title && !entries.has(key)) entries.set(key, {key, title, song, view, artist: albums ? song.artist : ''});
+      }
+    }
+    if (albums) {
+      for (const album of library.albums || []) {
+        entries.set(album.id, {...entries.get(album.id), key: album.id, title: album.title, artist: album.artist, view});
+      }
+    }
+    return [...entries.values()].sort((a,b) => a.title.localeCompare(b.title));
+  }
+
+  function listArtwork(picture) {
+    const cover = artwork(picture);
+    const image = cover.querySelector('img');
+    if (image) {
+      image.loading = 'lazy';
+      image.decoding = 'async';
+    }
+    return cover;
+  }
+
+  function artistArtwork(picture) {
+    if (picture?.artUrl) return listArtwork({...picture, hasArtwork:true});
+    const cover = artwork(null);
+    const icon = byId('nav-profile').querySelector('svg').cloneNode(true);
+    icon.removeAttribute('hidden');
+    icon.style.width = '90%';
+    icon.style.height = '90%';
+    cover.replaceChildren(icon);
+    return cover;
+  }
+
+  function libraryEntryRow(entry) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'row';
+    const meta = document.createElement('span');
+    meta.className = 'meta';
+    const title = document.createElement('span');
+    title.textContent = entry.title;
+    meta.append(title);
+    if (entry.artist) {
+      const artist = document.createElement('small');
+      artist.textContent = entry.artist;
+      meta.append(artist);
+    }
+    const pictured = entry.view === 'Artists' ? library.artistPictures?.[entry.key.toLowerCase()] :
+      library.albums?.find(item => item.id === entry.key);
+    if (entry.view === 'Artists') bindSongHold(button, () => openCollectionOptions('artist', entry.key));
+    if (entry.view === 'Albums') bindSongHold(button, () => openCollectionOptions('album', entry.key));
+    button.append(entry.view === 'Artists' ? artistArtwork(pictured) :
+      listArtwork(pictured?.artUrl ? {...pictured, hasArtwork:true} : entry.song), meta);
+    button.onclick = () => {
+      if (!localPreview && !account) { requireSignIn(); return; }
+      libraryDetail = entry;
+      render();
+      byId('library-back').focus();
+      window.scrollTo(0, 0);
+    };
+    return button;
+  }
+
+  function renderLibraryCollection() {
+    const home = page === 'Home';
+    const searching = page === 'Search' && !libraryDetail;
+    const listing = page === 'Playlists' && !selectedPlaylist && !libraryDetail;
+    const container = byId('library-collection');
+    byId('library-back').hidden = !(home || page === 'Playlists' || page === 'Search') || !libraryDetail;
+    search.hidden = !searching;
+    if (home || page === 'Search') byId('page-title').textContent = libraryDetail?.title || page;
+    const groups = [];
+    if (listing) {
+      const needle = playlistSearch.value.trim().toLowerCase();
+      const entries = libraryEntries('Albums').filter(album =>
+        matchesSearch(needle, album.title, album.artist));
+      if (entries.length) groups.push(Object.assign(document.createElement('h2'), {textContent: 'Albums'}), ...entries.map(libraryEntryRow));
+    }
+    if (searching && search.value.trim()) {
+      const needle = search.value.trim().toLowerCase();
+      for (const view of ['Artists', 'Albums']) {
+        const matches = libraryEntries(view).filter(entry =>
+          matchesSearch(needle, entry.title, entry.artist));
+        if (!matches.length) continue;
+        const heading = document.createElement('h2');
+        heading.textContent = view;
+        groups.push(heading, ...matches.map(libraryEntryRow));
+      }
+      const playlists = library.playlists.filter(item => matchesSearch(needle, item.title));
+      if (playlists.length) {
+        groups.push(Object.assign(document.createElement('h2'), {textContent:'Playlists'}));
+        for (const list of playlists) {
+          const first = library.songs.find(song => song.id === list.songIds?.[0]);
+          const row = libraryEntryRow({title:list.title, song:list.artUrl ? {...list, hasArtwork:true} : first});
+          bindSongHold(row, () => openCollectionOptions('playlist', list.id));
+          row.onclick = () => {
+            document.querySelector('[data-page="Playlists"]').click();
+            selectedPlaylist = {id:list.id};
+            rememberHomeItem('playlists', list.id);
+            render();
+          };
+          groups.push(row);
+        }
+      }
+
+    }
+    container.replaceChildren(...groups);
+    container.hidden = !listing && !groups.length;
+    return listing;
+  }
+  const activeCollection = () => (selectedPlaylist?.liked ? "liked-songs" : activePlaylist()?.id) ||
+    (libraryDetail?.view === 'Albums' ? 'album:' + libraryDetail.key : null);
+  const playingNow = () => localPreview ? previewPlaying : !player.paused && !player.ended;
+  function syncPlaylistButtons() {
+    const button = byId('playlist-play');
+    const paused = !(queuePlaylist && queuePlaylist === activeCollection() && playingNow());
+    button.innerHTML = byId('mini-toggle').querySelector(paused ? '.toggle-play' : '.toggle-pause').outerHTML
+      .replace(/ toggle-(play|pause)/, '');
+    button.setAttribute('aria-label', (paused ? 'Play ' : 'Pause ') + (libraryDetail?.view === 'Albums' ? 'album' : 'playlist'));
+    button.disabled = !visible.length;
+    for (const id of ['playlist-shuffle', 'player-shuffle']) byId(id).setAttribute('aria-pressed', String(shuffleQueue));
+    byId('player-repeat').setAttribute('aria-pressed', String(repeatSong));
+  }
+  function shuffleTracks(tracks) {
+    const shuffled = [...tracks];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  }
+  function startVisibleTrack(position) {
+    queuePlaylist = activeCollection();
+    originalQueue = visible.slice();
+    queue = shuffleQueue ? [visible[position], ...shuffleTracks(visible.filter((_, i) => i !== position))] : visible.slice();
+    play(shuffleQueue ? 0 : position);
+  }
+  function nextTrack(manual = false) {
+    if (!manual && repeatSong && queue[index]) { play(index); return; }
+    if (index + 1 < queue.length) { play(index + 1); return; }
+    if (!queue.length || !(manual && shuffleQueue)) return;
+    const current = queue[index];
+    const next = shuffleTracks(queue);
+    if (next.length > 1 && next[0] === current) [next[0], next[1]] = [next[1], next[0]];
+    queue = next;
+    play(0);
+  }
+  async function savePlaylistTracks(list, ids) {
+    if (playlistSaving || (!account && !previewUnlocked)) return;
+    playlistSaving = true;
+    const owner = account?.user.id;
+    try {
+      if (!localPreview) await patchItem('playlist', list.id, {songIds:ids}, owner);
+      if (owner !== account?.user.id) return;
+      const current = library.playlists.find(item => item.id === list.id);
+      if (current) current.songIds = ids;
+      render();
+      return true;
+    } catch { status.textContent = 'Could not save the playlist. Try again.'; }
+    finally { playlistSaving = false; }
+  }
+  function likedArtwork() {
+    const cover = artwork(null);
+    cover.classList.add('liked-art');
+    cover.innerHTML = '<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 20-7.5-7.5C-1 7 7 1 12 7c5-6 13 0 7.5 5.5Z"/></svg>';
+    return cover;
+  }
+  function renderTrackPicker() {
+    if (!trackDestination) return;
+    const {kind, id} = trackDestination;
+    const members = kind === 'liked' ? library.songs.filter(song => song.liked).map(song => song.id) : kind === 'album'
+      ? library.songs.filter(song => song.albumId === id).map(song => song.id)
+      : library.playlists.find(list => list.id === id)?.songIds || [];
+    const memberIds = new Set(members);
+    const query = byId('pick-track-search').value.trim().toLowerCase();
+    const matches = library.songs.filter(song => !memberIds.has(song.id) &&
+      matchesSearch(query, song.title, song.artist));
+    byId('pick-track-results').replaceChildren(...matches.map(song => {
+      const row = document.createElement('label');
+      row.className = 'row';
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.checked = pickedTracks.has(song.id);
+      check.onchange = () => check.checked ? pickedTracks.add(song.id) : pickedTracks.delete(song.id);
+      const name = document.createElement('span');
+      name.className = 'meta';
+      const title = document.createElement('span');
+      title.textContent = song.title;
+      const artist = document.createElement('small');
+      artist.textContent = song.artist || '';
+      name.append(title, artist);
+      row.append(check, artwork(song), name);
+      return row;
+    }));
+  }
+  const artworkTest = new URLSearchParams(location.search).get('artwork-test') === '1';
+  let page = 'Home';
+  let library = {songs: [], playlists: []};
+  let visible = [];
+  let queue = [];
+  let index = -1;
+  let nowPlayingMetadata = null;
+  let nowPlayingArtworkUrl = null;
+
+  function artworkUrl(song) {
+    return song.artUrl || '';
+  }
+
+  function publishNowPlaying(metadata) {
+    if (metadata && 'mediaSession' in navigator && 'MediaMetadata' in window) {
+      navigator.mediaSession.metadata = new MediaMetadata(metadata);
+    }
+  }
+
+  function prepareNowPlaying(song) {
+    const url = song.hasArtwork ? artworkUrl(song) : '';
+    const metadata = {
+      title: song.title, artist: song.artist, album: song.album,
+      artwork: url ? [{src: url}] : []
+    };
+    if (artworkTest) {
+      // Use the same public cover as the browser demo without sending library data.
+      metadata.artwork = [96, 128, 192, 256, 384, 512].map(size => ({
+        src: `https://chrome.dev/media-session/sintel/artwork-${size}.png`,
+        sizes: `${size}x${size}`,
+        type: 'image/png'
+      }));
+    }
+    nowPlayingMetadata = metadata;
+    publishNowPlaying(metadata);
+    if (nowPlayingArtworkUrl) {
+      URL.revokeObjectURL(nowPlayingArtworkUrl);
+      nowPlayingArtworkUrl = null;
+    }
+    if (artworkTest || !url || !('mediaSession' in navigator) || !('MediaMetadata' in window)) return;
+
+    // Give WebKit a browser-local URL for the decoded cover.
+    const cover = new Image();
+    cover.onload = () => {
+      if (nowPlayingMetadata !== metadata || !cover.naturalWidth || !cover.naturalHeight) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 512;
+      const context = canvas.getContext('2d');
+      if (!context) return;
+      const side = Math.min(cover.naturalWidth, cover.naturalHeight);
+      context.drawImage(cover, (cover.naturalWidth - side) / 2, (cover.naturalHeight - side) / 2,
+        side, side, 0, 0, 512, 512);
+      canvas.toBlob(blob => {
+        if (!blob || nowPlayingMetadata !== metadata) return;
+        nowPlayingArtworkUrl = URL.createObjectURL(blob);
+        metadata.artwork = [{src: nowPlayingArtworkUrl, sizes: '512x512', type: blob.type}, {src: url}];
+        publishNowPlaying(metadata);
+      }, 'image/jpeg', 0.9);
+    };
+    cover.src = url;
+  }
+
+  function artwork(song) {
+    const box = document.createElement('div');
+    box.className = 'art';
+    box.innerHTML = '<svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M10 17V6l10-2v11"/><ellipse cx="7" cy="17" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></svg>';
+    box.setAttribute('aria-hidden', 'true');
+    if (song?.hasArtwork) {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.addEventListener('error', () => img.remove(), {once: true});
+      img.src = artworkUrl(song);
+      box.append(img);
+    }
+    return box;
+  }
+
+  function renderPlaylistRows() {
+    const needle = playlistSearch.value.trim().toLowerCase();
+    const liked = library.songs.filter(song => song.liked);
+    const tracks = new Map(library.songs.map(song => [song.id, song]));
+    const entries = [{id: null, title: 'Liked Songs', songIds: liked.map(song => song.id)}, ...library.playlists];
+    const rows = entries.filter(entry => matchesSearch(needle, entry.title)).map(entry => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'row';
+      const songs = (entry.songIds || []).map(id => tracks.get(id)).filter(Boolean);
+      const cover = entry.id ? artwork(entry.artUrl ? {...entry, hasArtwork:true} : songs[0]) : likedArtwork();
+      const meta = document.createElement('span');
+      meta.className = 'meta';
+      const title = document.createElement('span');
+      const count = document.createElement('small');
+      title.textContent = entry.title;
+      count.textContent = songs.length === 1 ? '1 song' : songs.length + ' songs';
+      meta.append(title, count);
+      row.append(cover, meta);
+      row.onclick = () => {
+        selectedPlaylist = entry.id ? {id: entry.id} : {liked: true};
+        if (entry.id) rememberHomeItem('playlists', entry.id);
+        render();
+        byId('playlist-back').focus();
+      };
+      if (entry.id) bindSongHold(row, () => openCollectionOptions('playlist', entry.id));
+      return row;
+    });
+    byId('playlist-rows').replaceChildren(...rows);
+    status.textContent = rows.length ? '' : 'No matching playlists.';
+  }
+
+  let remoteHome = {owner:null, events:[]};
+  let sentHome = '';
+  let sendingHome = false;
+  function localHome() {
+    const key = 'bogmusic-home-' + (account?.user.id || 'preview');
+    try { return JSON.parse(localStorage.getItem(key)) || {}; }
+    catch { return {}; }
+  }
+
+  function homeEvents(history) {
+    return ['songs', 'playlists'].flatMap(kind => (history[kind] || []).map((item, index) =>
+      typeof item === 'string' ? {kind, id:item, at:60-index} : {kind, ...item}));
+  }
+
+  function homeHistory() {
+    const events = homeEvents(localHome());
+    if (account && remoteHome.owner === account.user.id) events.push(...remoteHome.events);
+    events.sort((a,b) => b.at - a.at || a.id.localeCompare(b.id));
+    return Object.fromEntries(['songs', 'playlists'].map(kind => [kind,
+      [...new Set(events.filter(event => event.kind === kind).map(event => event.id))].slice(0,60)]));
+  }
+
+  async function syncHomeHistory() {
+    const owner = account?.user.id;
+    if (localPreview || !owner || sendingHome) return;
+    const events = homeEvents(localHome());
+    if (!events.length) return;
+    const fingerprint = JSON.stringify([owner, events]);
+    if (fingerprint === sentHome) return;
+    sendingHome = true;
+    try {
+      let device = localStorage.getItem('bogmusic-home-device');
+      if (!device) {
+        device = crypto.randomUUID();
+        localStorage.setItem('bogmusic-home-device', device);
+      }
+      await cloudRequest('/rest/v1/music_sync_items', 'POST',
+        {user_id:owner, kind:'settings', item_id:'home-history:' + device, payload:{events}});
+      sentHome = fingerprint;
+    } catch {
+      // Keep the saved activity and retry on the next refresh.
+    } finally { sendingHome = false; }
+  }
+
+  function rememberHomeItem(kind, id) {
+    const history = localHome();
+    history[kind] = [{id, at:Date.now()}, ...(history[kind] || []).filter(item => (item.id || item) !== id)].slice(0, 60);
+    try { localStorage.setItem('bogmusic-home-' + (account?.user.id || 'preview'), JSON.stringify(history)); }
+    catch {}
+    syncHomeHistory();
+  }
+
+  function renderMobileHome() {
+    const history = homeHistory();
+    const tracks = new Map(library.songs.map(song => [song.id, song]));
+    const recent = (history.songs || []).map(id => tracks.get(id)).filter(Boolean);
+    const albums = new Map(libraryEntries('Albums').map(entry => [entry.key, entry]));
+    const recentAlbums = [...new Set(recent.map(albumKey))].map(key => albums.get(key)).filter(Boolean);
+    const playlists = (history.playlists || []).map(id => library.playlists.find(list => list.id === id)).filter(Boolean);
+    const artists = new Map();
+    for (const song of recent) {
+      for (const name of (song.artist || '').split(/,\s+/).filter(Boolean)) {
+        if (!artists.has(name)) artists.set(name, {key: name, title: name, song, view: 'Artists'});
+      }
+    }
+
+    function card(title, song, action, kind, key) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      const label = document.createElement('span');
+      label.textContent = title;
+      button.append(artwork(song), label);
+      button.onclick = action;
+      if (kind) bindSongHold(button, () => openCollectionOptions(kind, key));
+      return button;
+    }
+
+    function openDetail(entry) {
+      libraryDetail = entry;
+      render();
+      byId('library-back').focus();
+      window.scrollTo(0, 0);
+    }
+
+    const groups = [
+      ['Recently played', recent, song => card(song.title, song, () => {
+        visible = recent;
+        startVisibleTrack(recent.indexOf(song));
+      }), 'Play a song to see it here.'],
+      ['Albums you’ve listened to', recentAlbums, entry => card(entry.title, entry.song, () => openDetail(entry), 'album', entry.key), 'Play a song from an album to see it here.'],
+      ['Recently opened playlists', playlists, list => card(list.title, tracks.get(list.songIds?.[0]), () => {
+        document.querySelector('[data-page="Playlists"]').click();
+        selectedPlaylist = {id: list.id};
+        rememberHomeItem('playlists', list.id);
+        render();
+        byId('playlist-back').focus();
+      }, 'playlist', list.id), 'Open a playlist to see it here.'],
+      ['Artists you listen to', [...artists.values()], entry => card(entry.title, entry.song, () => openDetail(entry), 'artist', entry.key), 'Artists will appear as you listen.'],
+    ];
+    byId('home-recent').replaceChildren(...groups.map(([title, entries, makeCard, empty]) => {
+      const section = document.createElement('section');
+      const heading = document.createElement('h2');
+      heading.textContent = title;
+      const contents = document.createElement(entries.length ? 'div' : 'p');
+      if (entries.length) {
+        contents.className = 'home-cards';
+        contents.append(...entries.slice(0, 8).map(makeCard));
+      } else contents.textContent = empty;
+      section.append(heading, contents);
+      return section;
+    }));
+  }
+
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let lastBrowseView;
+  let browseMotion;
+  reduceMotion.addEventListener('change', () => {
+    if (reduceMotion.matches) {
+      browseMotion?.cancel();
+      playerTransition?.finish();
+    }
+  });
+  function animateBrowseView(unlocked) {
+    const view = unlocked ? JSON.stringify([page, libraryDetail?.view, libraryDetail?.key,
+      selectedPlaylist?.id, selectedPlaylist?.liked]) : null;
+    if (lastBrowseView === view) return;
+    lastBrowseView = view;
+    browseMotion?.cancel();
+    const browse = byId('browse');
+    if (!view || browse.hidden || reduceMotion.matches || !browse.animate) return;
+    browseMotion = browse.animate([{opacity: .65, transform: 'translateY(5px)'},
+      {opacity: 1, transform: 'translateY(0)'}],
+      {duration: 180, easing: 'cubic-bezier(.2,.75,.25,1)'});
+  }
+  function render() {
+    const unlocked = !!account || previewUnlocked;
+    byId('auth-gate').hidden = unlocked;
+    document.querySelector('footer').hidden = !unlocked;
+    byId('browse').hidden = !unlocked || !byId('expanded').hidden;
+    animateBrowseView(unlocked);
+    const profile = page === 'Profile';
+    const settings = page === 'Settings';
+    byId('settings-panel').hidden = !settings;
+    const importing = page === 'Import MP3' || page === 'Import Album';
+    syncImportPreview(importing);
+    byId('phone-import').hidden = page !== 'Import MP3';
+    byId('import-album-page').hidden = page !== 'Import Album';
+    byId('browse-header').hidden = importing;
+    const playlistsPage = page === 'Playlists';
+    const liked = playlistsPage && Boolean(selectedPlaylist?.liked);
+    const list = liked ? {title:'Liked Songs', songIds:library.songs.filter(song => song.liked).map(song => song.id)} :
+      playlistsPage && selectedPlaylist?.id ?
+      library.playlists.find(entry => entry.id === selectedPlaylist.id) : null;
+    if (playlistsPage && selectedPlaylist?.id && !list) selectedPlaylist = null;
+    byId('playlist-tools').hidden = !list;
+    const homeDashboard = page === 'Home' && !libraryDetail;
+    document.querySelector('.collection-sort').hidden = !list && libraryDetail?.view !== 'Albums';
+    const libraryListing = renderLibraryCollection();
+    const artistCover = byId('artist-cover');
+    const artistEntry = libraryDetail?.view === 'Artists' ? libraryDetail : null;
+    artistCover.hidden = !artistEntry || importing || profile;
+    if (!artistCover.hidden) {
+      const cover = library.artistPictures?.[artistEntry.key.toLowerCase()];
+      artistCover.replaceChildren(artistArtwork(cover));
+      artistCover.disabled = !(account || previewUnlocked);
+    }
+    byId("home-recent").hidden = !homeDashboard;
+    if (page === 'Home') byId('playlist-tools').hidden = libraryListing || homeDashboard;
+    if (page === 'Search') byId('playlist-tools').hidden = libraryDetail?.view !== 'Albums';
+    const albumDetail = libraryDetail?.view === 'Albums';
+    byId('page-title').hidden = !!list || albumDetail;
+    const albumArtist = byId('album-detail-artist');
+    albumArtist.textContent = albumDetail ? libraryDetail.artist || '' : '';
+    albumArtist.hidden = !albumArtist.textContent;
+    if (albumDetail) byId('playlist-tools').hidden = false;
+    for (const id of ['playlist-play', 'playlist-shuffle', 'collection-more']) byId(id).hidden = !(list || albumDetail);
+    byId('playlist-edit').hidden = true;
+
+    const browser = playlistsPage && !selectedPlaylist && !libraryDetail;
+    byId('playlist-browser').hidden = !browser;
+    byId('playlist-back').hidden = !playlistsPage || !selectedPlaylist;
+    if (playlistsPage) byId('page-title').textContent = libraryDetail?.title || list?.title || (selectedPlaylist?.liked ? 'Liked Songs' : 'Albums and Playlists');
+    const albums = byId('guest-albums');
+    albums.hidden = page === 'Home' || importing || profile || settings || page === 'Search' || !!account || page === 'Playlists' || !library.albums?.length;
+    if (!albums.hidden) {
+      const heading = document.createElement('h2');
+      heading.textContent = 'Albums';
+      const cards = library.albums.filter(album => (album.title + ' ' + (album.artist || '')).toLowerCase()
+        .includes(page === 'Search' ? search.value.trim().toLowerCase() : '')).map(album => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'row';
+        button.textContent = album.title;
+        button.onclick = requireSignIn;
+        return button;
+      });
+      albums.replaceChildren(heading, ...cards);
+      albums.hidden = !cards.length;
+    }
+    byId('profile-panel').hidden = !profile;
+    byId('section').hidden = importing || profile || settings || browser || libraryListing;
+    status.hidden = importing || profile || settings;
+    byId('songs').hidden = importing || profile || settings || browser || libraryListing;
+    byId('profile-http').hidden = localPreview || location.protocol === 'https:';
+    byId('auth-welcome').hidden = tunnelPreview || authFormOpen;
+    byId('preview-sign-in').hidden = !tunnelPreview || unlocked;
+    byId('profile-login').hidden = tunnelPreview || unlocked || !authFormOpen;
+    if (!profile || !unlocked) showNameEditor(false);
+    if (profile && unlocked) renderStats();
+    if (homeDashboard) {
+      byId('playlist-hero').hidden = true;
+      renderMobileHome();
+    }
+    if (profile || settings || importing) {
+      byId('playlist-hero').hidden = true;
+      return;
+    }
+    if (browser) {
+      byId('playlist-hero').hidden = true;
+      renderPlaylistRows();
+      return;
+    }
+    if (libraryListing) {
+      byId('playlist-hero').hidden = true;
+      status.textContent = '';
+      return;
+    }
+    let items = library.songs;
+    if (libraryDetail) {
+      items = items.filter(song => libraryDetail.view === 'Albums' ? albumKey(song) === libraryDetail.key : (song.artist || '').split(',').some(name => name.trim() === libraryDetail.key));
+      if (libraryDetail.view === 'Albums') items.sort((a,b) => (a.order || 0) - (b.order || 0));
+    }
+    byId('playlist-hero').hidden = !(list || albumDetail);
+    if (list) {
+      const indexed = new Map(items.map(song => [song.id, song]));
+      items = (list.songIds || []).map(id => indexed.get(id)).filter(Boolean);
+      const cover = artwork(null);
+      const image = new Image();
+      image.alt = '';
+      image.onerror = () => image.remove();
+      const coverUrl = list.artUrl || items[0]?.artUrl;
+      if (coverUrl) { image.src = coverUrl; cover.append(image); }
+      byId('cover-button').replaceChildren(liked ? likedArtwork() : cover);
+      byId('cover-button').dataset.playlist = list.id;
+      byId('playlist-title').textContent = list.title;
+      byId('playlist-count').textContent = items.length === 1 ? '1 track' : items.length + ' tracks';
+    }
+    if (list || albumDetail) {
+      byId('collection-kind').textContent = albumDetail ? 'Album' : 'Playlist';
+      const coverButton = byId('cover-button');
+      const album = albumDetail && library.albums?.find(item => item.id === libraryDetail.key);
+      coverButton.disabled = liked || !!albumDetail && !(album && (account || previewUnlocked));
+      coverButton.setAttribute('aria-label', albumDetail
+        ? (coverButton.disabled ? 'Album cover' : 'Change album artwork')
+        : 'Playlist cover');
+      if (albumDetail) {
+        coverButton.replaceChildren(artwork(album?.artUrl ? {...album, hasArtwork: true} : items[0]));
+        byId('playlist-title').textContent = libraryDetail.title;
+        byId('playlist-count').textContent = items.length === 1 ? '1 track' : items.length + ' tracks';
+      }
+    }
+    const searching = page === 'Search' && !libraryDetail;
+    const needle = searching ? search.value.trim().toLowerCase() : '';
+    visible = searching && !needle ? [] : items.filter(song =>
+      matchesSearch(needle, song.title, song.artist));
+    const sort = homeDashboard ? 'Alphabetical' : (sortModes.get(viewSortKey()) || 'Custom order');
+    byId('track-sort').querySelector('span').textContent = sort;
+    const canReorder = !!(list || albumDetail) && sort === 'Custom order';
+    const playlistEdit = canReorder && editingOrderKey === viewSortKey();
+    const pencil = byId('playlist-edit');
+    pencil.hidden = !canReorder;
+    pencil.setAttribute('aria-pressed', String(playlistEdit));
+    pencil.setAttribute('aria-label', playlistEdit ? 'Done editing song order' : 'Edit song order');
+    pencil.querySelector('path').setAttribute('d', playlistEdit ? 'm5 12 4 4L19 6' : 'm4 16 12-12 4 4L8 20H4z');
+    if (liked && sort === 'Custom order') visible.sort((a,b) => (a.likedOrder ?? Infinity) - (b.likedOrder ?? Infinity));
+    if (sort !== 'Custom order') {
+      visible.sort((a,b) => (sort === 'Artist' ? (a.artist || '').localeCompare(b.artist || '') : 0)
+        || a.title.localeCompare(b.title));
+    }
+    syncPlaylistButtons();
+    const rows = visible.map((song, position) => {
+      const row = document.createElement('button');
+      row.className = 'row';
+      row.type = 'button';
+      row.setAttribute('aria-current', String(queue[index]?.id === song.id));
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      const title = document.createElement('span');
+      const details = document.createElement('small');
+      title.textContent = song.title;
+      details.textContent = song.artist || '';
+      meta.append(title, details);
+      row.append(artwork(song), meta);
+      row.onclick = () => {
+        if (!localPreview && !account) { requireSignIn(); return; }
+        startVisibleTrack(position);
+      };
+      if (account || previewUnlocked) bindSongHold(row, () => openSongOptions(song.id, list?.id));
+      if (playlistEdit) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'editable-track';
+        wrapper.append(row);
+        wrapper.dataset.track = song.id;
+        const grip = document.createElement('button');
+        grip.type = 'button';
+        grip.className = 'icon track-grip';
+        grip.setAttribute('aria-label', 'Drag to reorder ' + song.title);
+        grip.innerHTML = '<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8h12M6 12h12M6 16h12"/></svg>';
+        grip.onpointerdown = event => {
+          if (event.button !== 0 || playlistSaving) return;
+          grip.setPointerCapture(event.pointerId);
+          const ghost = artwork(song);
+          ghost.classList.add('track-ghost');
+          document.body.append(ghost);
+          let target;
+          let after;
+          const move = point => {
+            ghost.style.left = point.clientX + 12 + 'px';
+            ghost.style.top = point.clientY + 12 + 'px';
+            if (target) delete target.dataset.insert;
+            target = document.elementFromPoint(point.clientX, point.clientY)?.closest('.editable-track');
+            if (!target || target === wrapper) { target = null; return; }
+            const bounds = target.getBoundingClientRect();
+            after = point.clientY >= bounds.top + bounds.height / 2;
+            target.dataset.insert = after ? 'after' : 'before';
+          };
+          const finish = point => {
+            grip.onpointermove = grip.onpointerup = grip.onlostpointercapture = null;
+            ghost.remove();
+            if (!target) return;
+            delete target.dataset.insert;
+            if (point.type !== 'pointerup') return;
+            const targetId = target.dataset.track;
+            const ids = visible.map(track => track.id).filter(id => id !== song.id);
+            const slot = ids.indexOf(targetId);
+            if (slot < 0) return;
+            ids.splice(slot + Number(after), 0, song.id);
+            sortModes.set(viewSortKey(), 'Custom order');
+            saveCollectionOrder(ids, list, liked);
+          };
+          grip.onpointermove = move;
+          grip.onpointerup = grip.onlostpointercapture = finish;
+          move(event);
+        };
+        wrapper.prepend(grip);
+        const actions = [
+          ['Move up', 'm6 15 6-6 6 6', -1],
+          ['Move down', 'm6 9 6 6 6-6', 1],
+          ...(list && !liked ? [['Remove from playlist', 'M6 12h12', 0]] : [])
+        ];
+        for (const [label, path, step] of actions) {
+          const control = document.createElement('button');
+          control.type = 'button';
+          control.className = 'icon';
+          control.setAttribute('aria-label', label + ': ' + song.title);
+          control.innerHTML = '<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="' + path + '"/></svg>';
+          control.disabled = !!step && !visible[position + step];
+          control.onclick = () => {
+            if (playlistSaving) return;
+            if (!step) { savePlaylistTracks(list, list.songIds.filter(id => id !== song.id)); return; }
+            const ids = visible.map(track => track.id);
+            [ids[position], ids[position + step]] = [ids[position + step], ids[position]];
+            sortModes.set(viewSortKey(), 'Custom order');
+            saveCollectionOrder(ids, list, liked);
+          };
+          wrapper.append(control);
+        }
+        return wrapper;
+      }
+      if (!(account || previewUnlocked)) return row;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'track-line';
+      const more = byId('player-more').cloneNode(true);
+      more.removeAttribute('id');
+      more.className = 'icon track-more';
+      more.setAttribute('aria-label', 'Options for ' + song.title);
+      more.onclick = () => openSongOptions(song.id, list?.id);
+      wrapper.append(row, more);
+      return wrapper;
+    });
+    const songList = byId('songs');
+    const fragment = document.createDocumentFragment();
+    fragment.append(...rows);
+    for (const image of fragment.querySelectorAll('img')) {
+      image.loading = 'lazy';
+      image.decoding = 'async';
+    }
+    songList.replaceChildren(fragment);
+    byId('section').textContent = 'Songs';
+    if (searching) {
+      byId('section').hidden = !visible.length;
+      status.textContent = !needle ? 'Search for a song, album, or artist.' :
+        (visible.length || !byId('library-collection').hidden ? '' : 'No matches.');
+      return;
+    }
+    status.textContent = visible.length ? '' : (library.songs.length ? 'No songs here.' : 'Your cloud library is empty. Music checks for new songs automatically.');
+  }
+
+  function requireSignIn() {
+    if (!account && !previewUnlocked) { openAuth(false); return; }
+    byId('profile-status').textContent = 'Log in to gain access to the app.';
+    document.querySelector('[data-page="Profile"]').click();
+  }
+
+  let playbackRequest = 0;
+  let lastPrefetch = {path:'', at:0};
+  let retriedAudio = false;
+  async function startTrackAudio(song, request, renew = false) {
+    const owner = account?.user.id;
+    if (renew) mediaLinks.delete(song.audioPath);
+    const url = cachedMedia(song.audioPath) || await signedMedia(song.audioPath);
+    if (request !== playbackRequest || account?.user.id !== owner) return;
+    if (!url) throw new Error('Audio link unavailable');
+    player.src = url;
+    await player.play();
+  }
+  function play(position) {
+    if (!localPreview && !account) { requireSignIn(); return; }
+    const song = queue[position];
+    if (!song) return;
+    if (!localPreview && !song.audioPath) {
+      showSheet(song.title, document.createTextNode('Still syncing, please wait!'));
+      return;
+    }
+    recordListeningTime();
+    listeningClock = null;
+    lastListenTrack = '';
+    index = position;
+    byId('current-title').textContent = song.title;
+    byId('current-artist').textContent = song.artist;
+    byId('current-art').replaceChildren(artwork(song));
+    byId('expanded-art').replaceChildren(artwork(song));
+    byId('expanded-title').textContent = song.title;
+    byId('expanded-artist').textContent = song.artist;
+    byId('open-player').disabled = false;
+    byId('mini-toggle').disabled = false;
+    render();
+    if (localPreview) { rememberHomeItem('songs', song.id); previewPlaying = true; render(); syncControls(); return; }
+    const request = ++playbackRequest;
+    retriedAudio = false;
+    prepareNowPlaying(song);
+    startTrackAudio(song, request).catch(error => {
+      if (request === playbackRequest && error.name !== 'AbortError' && !retriedAudio) {
+        status.textContent = 'Tap Play below to start or retry playback.';
+      }
+    });
+  }
+
+  let refreshing = false;
+  let lastLibrary = '';
+  let signedUntil = 0;
+  let refreshQueued = false;
+  let refreshDebounce;
+  function requestLibraryRefresh() {
+    clearTimeout(refreshDebounce);
+    refreshDebounce = setTimeout(() => {
+      if (refreshing) refreshQueued = true;
+      else refresh();
+    }, 150);
+  }
+  async function refresh() {
+    if (localPreview || refreshing) return;
+    refreshing = true;
+    try {
+      if (!account) {
+        return;
+      }
+      const activeUser = account.user.id;
+      const rows = await cloudRequest('/rest/v1/music_sync_items?select=kind,item_id,payload&kind=in.(song,album,playlist,settings)&order=kind,item_id&user_id=eq.' + encodeURIComponent(activeUser), 'GET', undefined, true);
+      if (account?.user.id !== activeUser) return;
+      remoteHome = {owner:activeUser, events:rows.filter(row => row.kind === 'settings' && row.item_id.startsWith('home-history:'))
+        .flatMap(row => Array.isArray(row.payload?.events) ? row.payload.events : [])
+        .filter(event => typeof event?.id === 'string' && Number.isFinite(event.at))};
+      syncHomeHistory();
+      const signature = JSON.stringify(rows);
+      const profile = rows.find(row => row.kind === 'settings' && row.item_id === 'account-profile')?.payload;
+      if (profile) {
+        const name = byId('display-name');
+        const label = byId('profile-username');
+        if (document.activeElement !== name) name.value = profile.display_name || '';
+        label.textContent = profile.display_name || activeUser;
+        const avatarPath = profile.avatar_path;
+        Promise.resolve(avatarPath ? signedMedia(avatarPath) : '').then(url => {
+          if (account?.user.id === activeUser && lastLibrary === signature) {
+            if (url !== avatar.getAttribute('src')) setAvatar(url);
+          }
+        }).catch(() => {});
+      }
+      if (signature === lastLibrary && Date.now() < signedUntil) return;
+      const records = kind => rows.filter(row => row.kind === kind && row.payload)
+        .map(row => ({...row.payload, id: row.item_id}));
+      const albums = new Map(records('album').map(album => [album.id, album]));
+      const artistPictures = Object.create(null);
+      const pictures = records('settings').filter(item => item.id.startsWith('artist-picture:'));
+      const playlists = records('playlist');
+      const songs = records('song').filter(song => song.audioPath);
+      const applyMedia = () => {
+        for (const picture of pictures) {
+          if (picture.artist) artistPictures[picture.artist.toLowerCase()] = {artUrl:cachedMedia(picture.artPath)};
+        }
+        for (const album of albums.values()) album.artUrl = cachedMedia(album.artPath);
+        for (const list of playlists) list.artUrl = cachedMedia(list.artPath);
+        for (const song of songs) {
+          const album = albums.get(song.albumId);
+          song.album = album?.title || '';
+          song.audioUrl = cachedMedia(song.audioPath);
+          song.artUrl = (!song.customArtwork && album?.artUrl) || cachedMedia(song.artPath);
+          song.hasArtwork = !!song.artUrl;
+        }
+      };
+      const paths = new Set([
+        ...pictures.map(item => item.artPath), ...[...albums.values()].map(item => item.artPath),
+        ...playlists.map(item => item.artPath), ...songs.map(item => item.artPath),
+        ...songs.map(item => item.audioPath)
+      ].filter(Boolean));
+      function publishLibrary() {
+        const previousArt = queue[index]?.artUrl;
+        applyMedia();
+        library = {songs, albums: [...albums.values()], playlists, artistPictures};
+        const tracksById = new Map(songs.map(song => [song.id, song]));
+        queue = queue.map(song => tracksById.get(song.id) || song);
+        originalQueue = originalQueue.map(song => tracksById.get(song.id) || song);
+        if (libraryDetail?.view === 'Albums') {
+          const album = albums.get(libraryDetail.key);
+          if (album) Object.assign(libraryDetail, {title:album.title, artist:album.artist});
+        }
+        const currentTrack = queue[index];
+        if (currentTrack && currentTrack.artUrl !== previousArt) {
+          byId('current-art').replaceChildren(artwork(currentTrack));
+          byId('expanded-art').replaceChildren(artwork(currentTrack));
+          prepareNowPlaying(currentTrack);
+        }
+        render();
+      }
+      if (account?.user.id !== activeUser) return;
+      if (signature !== lastLibrary) publishLibrary();
+      lastLibrary = signature;
+      const pending = [...paths].filter(path => !cachedMedia(path));
+      for (let offset = 0; offset < pending.length && account?.user.id === activeUser; offset += 12) {
+        const urls = await Promise.all(pending.slice(offset, offset + 12).map(path => signedMedia(path).catch(() => '')));
+        if (account?.user.id !== activeUser) return;
+        if (urls.some(Boolean)) publishLibrary();
+      }
+      signedUntil = [...paths].reduce((next, path) =>
+        Math.min(next, cachedMedia(path) ? mediaLinks.get(path).expires : Date.now() + 3000),
+      Date.now() + 50 * 60 * 1000);
+    } catch {
+      status.textContent = 'Could not reach the cloud library. Music will retry.';
+    } finally {
+      refreshing = false;
+      if (refreshQueued) {
+        refreshQueued = false;
+        requestLibraryRefresh();
+      }
+    }
+  }
+
+  let playerTransition;
+  function showExpanded(open) {
+    const expanded = byId('expanded');
+    const browse = byId('browse');
+    const mini = byId('mini-player');
+    playerTransition?.cancel();
+    playerTransition = null;
+
+    function finish() {
+      expanded.hidden = !open;
+      browse.hidden = open;
+      mini.hidden = open;
+      expanded.style.zIndex = '';
+      byId(open ? 'close-player' : 'open-player').focus({preventScroll: true});
+    }
+
+    if (expanded.hidden === !open && mini.hidden === open) {
+      finish();
+      return;
+    }
+
+    mini.hidden = false;
+    browse.hidden = false;
+    expanded.hidden = false;
+    if (open) expanded.scrollTop = 0;
+    const sheet = expanded.getBoundingClientRect();
+    const bar = mini.getBoundingClientRect();
+    if (reduceMotion.matches || !expanded.animate || !bar.width) {
+      finish();
+      return;
+    }
+
+    const edges = [bar.top - sheet.top, sheet.right - bar.right,
+      sheet.bottom - bar.bottom, bar.left - sheet.left];
+    const collapsed = 'inset(' + edges.map(edge => Math.max(0, edge) + 'px').join(' ') + ' round 12px)';
+    const compact = {clipPath: collapsed, opacity: 0.35};
+    // Reserve the bottom navigation and safe area throughout the morph.
+    const nav = document.querySelector('footer nav').getBoundingClientRect();
+    const navInset = Math.max(0, sheet.bottom - nav.top);
+    const full = {clipPath: 'inset(0px 0px ' + navInset + 'px 0px round 0px)', opacity: 1};
+    expanded.style.zIndex = '3';
+    const animation = expanded.animate(open ? [compact, full] : [full, compact],
+      {duration: open ? 340 : 280, easing: 'cubic-bezier(.22,.74,.24,1)'});
+    playerTransition = animation;
+    animation.onfinish = () => {
+      if (playerTransition !== animation) return;
+      playerTransition = null;
+      finish();
+    };
+  }
+
+  function togglePlayback() {
+    byId('import-preview-audio').pause();
+    if (localPreview) { previewPlaying = !previewPlaying; syncControls(); return; }
+    if (!player.paused) {
+      player.pause();
+      return;
+    }
+    if (player.error && queue[index]) { play(index); return; }
+    player.play().catch(() => {
+      showExpanded(false);
+      status.textContent = 'Could not resume playback. Try selecting the song again.';
+    });
+  }
+
+  function syncControls() {
+    const paused = !playingNow();
+    syncPlaylistButtons();
+    for (const id of ['mini-toggle', 'expanded-toggle']) {
+      byId(id).toggleAttribute('data-playing', !paused);
+      byId(id).setAttribute('aria-label', paused ? 'Play' : 'Pause');
+    }
+    byId('previous').disabled = index <= 0;
+    byId('next').disabled = !queue.length || (index >= queue.length - 1 && !shuffleQueue);
+  }
+
+  function timeLabel(seconds) {
+    const whole = Math.floor(seconds);
+    return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+  }
+
+  function syncProgress() {
+    const duration = Number.isFinite(player.duration) ? player.duration : 0;
+    const seek = byId('seek');
+    seek.disabled = !duration;
+    seek.max = duration;
+    seek.value = player.currentTime;
+    seek.style.setProperty('--progress', (duration ? seek.valueAsNumber / duration * 100 : 0) + '%');
+    byId('elapsed').textContent = timeLabel(player.currentTime);
+    byId('duration').textContent = timeLabel(duration);
+  }
+
+  const profileMenu = byId('profile-menu');
+  const profileToggle = byId('nav-profile');
+  function setProfileMenu(open) {
+    profileMenu.hidden = !open;
+    profileToggle.setAttribute('aria-expanded', String(open));
+  }
+  profileToggle.onclick = () => setProfileMenu(profileMenu.hidden);
+  document.addEventListener('click', event => {
+    if (!byId('profile-navigation').contains(event.target)) setProfileMenu(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !profileMenu.hidden) {
+      setProfileMenu(false);
+      profileToggle.focus();
+    }
+  });
+  const tabs = document.querySelectorAll('button[data-page]');
+  for (const tab of tabs) {
+    tab.onclick = () => {
+      setProfileMenu(false);
+      closeTrackPicker();
+      if (!byId('expanded').hidden) showExpanded(false);
+      if (!localPreview && !account && tab.dataset.page === 'Playlists') { requireSignIn(); return; }
+      page = tab.dataset.page;
+      libraryDetail = null;
+      for (const item of tabs) {
+        if (item === tab) item.setAttribute('aria-current', 'page');
+        else item.removeAttribute('aria-current');
+      }
+      byId('page-title').textContent = page;
+      search.hidden = page !== 'Search';
+      selectedPlaylist = null;
+      render();
+      tab.focus();
+      window.scrollTo(0, 0);
+    };
+  }
+  byId('library-back').onclick = () => { libraryDetail = null; render(); };
+  byId('playlist-play').onclick = () => {
+    if (!visible.length) return;
+    if (activeCollection() && queuePlaylist === activeCollection() && index >= 0) togglePlayback();
+    else startVisibleTrack(0);
+  };
+  byId('playlist-shuffle').onclick = byId('player-shuffle').onclick = () => {
+    shuffleQueue = !shuffleQueue;
+    if (index >= 0) {
+      const played = queue.slice(0, index + 1);
+      const upcoming = queue.slice(index + 1);
+      const order = new Map(originalQueue.map((song, n) => [song.id, n]));
+      queue = played.concat(shuffleQueue ? shuffleTracks(upcoming) :
+        upcoming.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)));
+    }
+    syncControls();
+  };
+  byId('player-repeat').onclick = () => { repeatSong = !repeatSong; syncControls(); };
+  const sortButton = byId('track-sort');
+  const sortOptions = byId('track-sort-options');
+  function showSortOptions(open) {
+    sortOptions.hidden = !open;
+    sortButton.setAttribute('aria-expanded', String(open));
+  }
+  sortButton.onclick = () => showSortOptions(sortOptions.hidden);
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.collection-sort')) showSortOptions(false);
+  });
+  sortOptions.onclick = event => {
+    const mode = event.target.closest('[data-sort]')?.dataset.sort;
+    if (!mode) return;
+    editingOrderKey = null;
+    sortModes.set(viewSortKey(), mode);
+    showSortOptions(false);
+    render();
+    sortButton.focus();
+  };
+  byId('playlist-edit').onclick = () => {
+    editingOrderKey = editingOrderKey === viewSortKey() ? null : viewSortKey();
+    render();
+  };
+  async function saveCollectionOrder(ids, list, liked) {
+    if (list && !liked) return savePlaylistTracks(list, [...ids, ...list.songIds.filter(id => !ids.includes(id))]);
+    if (playlistSaving) return;
+    playlistSaving = true;
+    try {
+      if (liked) {
+        const owner = account?.user.id;
+        for (const [index, id] of ids.entries()) await patchItem('song', id, {likedOrder:index + 1}, owner);
+      } else {
+        const tracks = new Map(visible.map(song => [song.id, song]));
+        await saveAlbumOrder(ids.map(id => tracks.get(id)));
+      }
+      render();
+    } catch {
+      status.textContent = 'Could not save song order. Try again.';
+    } finally { playlistSaving = false; }
+  }
+  let trackDestination;
+  let savingPickedTracks = false;
+  function closeTrackPicker() {
+    trackDestination = null;
+    byId('track-picker').hidden = true;
+    byId('browse').classList.remove('picking-tracks');
+  }
+  function openTrackPicker(kind, id) {
+    if (!id || savingPickedTracks) return;
+    trackDestination = {kind, id};
+    pickedTracks.clear();
+    byId('pick-track-search').value = '';
+    byId('pick-track-status').textContent = '';
+    byId('pick-track-note').hidden = kind !== 'album';
+    byId('track-picker').hidden = false;
+    byId('browse').classList.add('picking-tracks');
+    renderTrackPicker();
+    byId('pick-track-search').focus();
+  }
+  byId('pick-track-search').oninput = renderTrackPicker;
+  byId('pick-track-cancel').onclick = closeTrackPicker;
+  byId('track-picker').onsubmit = async event => {
+    event.preventDefault();
+    if (!trackDestination || !pickedTracks.size || savingPickedTracks) return;
+    const destination = trackDestination;
+    const {kind, id} = destination;
+    const selectedIds = [...pickedTracks];
+    const owner = account?.user.id;
+    savingPickedTracks = true;
+    try {
+      if (kind === 'liked') {
+        for (const songId of selectedIds) {
+          await patchItem('song', songId, {liked:true}, owner);
+          if (trackDestination === destination) pickedTracks.delete(songId);
+        }
+      } else if (kind === 'playlist') {
+        await patchItem('playlist', id, item => ({songIds:[...new Set([...(item.songIds || []), ...selectedIds])]}), owner);
+      } else {
+        const album = library.albums.find(item => item.id === id);
+        if (!album) throw new Error('Album unavailable');
+        let order = library.songs.reduce((max, song) =>
+          song.albumId === id ? Math.max(max, Number(song.order) || 0) : max, 0);
+        for (const songId of selectedIds) {
+          await patchItem('song', songId, {albumId:id, order:++order, album:album.title}, owner);
+          if (trackDestination === destination) pickedTracks.delete(songId);
+        }
+      }
+      if (trackDestination === destination) closeTrackPicker();
+    } catch {
+      if (trackDestination === destination) {
+        byId('pick-track-status').textContent = 'Could not finish adding songs. Try again.';
+        renderTrackPicker();
+      }
+    } finally { savingPickedTracks = false; }
+  };
+  byId('open-player').onclick = () => showExpanded(true);
+  byId('close-player').onclick = () => showExpanded(false);
+  byId('mini-toggle').onclick = togglePlayback;
+  byId('expanded-toggle').onclick = togglePlayback;
+  byId('seek').oninput = event => { player.currentTime = Number(event.target.value); };
+  for (const event of ['play', 'pause', 'ended', 'emptied']) player.addEventListener(event, syncControls);
+  for (const event of ['timeupdate', 'durationchange', 'emptied']) player.addEventListener(event, syncProgress);
+  byId('current-art').append(artwork(null));
+  search.addEventListener('input', render);
+  playlistSearch.addEventListener('input', render);
+  byId('playlist-back').onclick = () => {
+    selectedPlaylist = null;
+    render();
+    playlistSearch.focus();
+  };
+  const coverInput = byId('cover-input');
+  const coverButton = byId('cover-button');
+  let coverTarget;
+  let savingCover = false;
+  coverButton.onclick = () => {
+    if (savingCover) return;
+    const album = libraryDetail?.view === 'Albums';
+    coverTarget = album
+      ? {albumId: libraryDetail.key, user: account?.user.id}
+      : {playlistId: coverButton.dataset.playlist, user: account?.user.id};
+    coverInput.click();
+  };
+  coverInput.onchange = async () => {
+    const file = coverInput.files[0];
+    const target = coverTarget;
+    coverInput.value = '';
+    if (!file || !target || savingCover) return;
+    savingCover = true;
+    const url = URL.createObjectURL(file);
+    try {
+      const jpeg = await squareArtwork(url);
+      if (target.user !== account?.user.id || (!localPreview && !target.user)) return;
+      const artPath = await uploadArtwork(jpeg, target.user);
+      await patchItem(target.albumId ? 'album' : 'playlist', target.albumId || target.playlistId,
+        localPreview ? {artUrl:artPath} : {artPath}, target.user);
+    } catch {
+      status.textContent = 'Could not save that cover. Try another image.';
+    } finally {
+      savingCover = false;
+      URL.revokeObjectURL(url);
+    }
+  };
+  const playlistForm = byId('playlist-form');
+  const playlistName = byId('playlist-name');
+  const createPlaylist = byId('open-add');
+  const playlistDialog = byId('new-playlist-dialog');
+  const addMenu = byId('add-menu');
+  const albumForm = byId('new-album-form');
+  createPlaylist.onclick = () => addMenu.showModal();
+  byId('new-playlist').onclick = () => {
+    addMenu.close();
+    if (!account && !localPreview) { requireSignIn(); return; }
+    playlistForm.reset();
+    playlistForm.querySelector('[role="status"]').textContent = '';
+    playlistDialog.showModal();
+    playlistName.focus();
+  };
+  const albumDialog = byId('new-album-dialog');
+  byId('new-album').onclick = () => {
+    addMenu.close();
+    if (!account && !localPreview) { requireSignIn(); return; }
+    albumForm.reset();
+    albumForm.querySelector('[role="status"]').textContent = '';
+    albumDialog.showModal();
+  };
+  byId('cancel-new-album').onclick = () => albumDialog.close();
+  albumForm.onsubmit = async event => {
+    event.preventDefault();
+    const fields = new FormData(albumForm);
+    const title = fields.get('title').trim();
+    const artist = fields.get('artist').trim();
+    const message = albumForm.querySelector('[role="status"]');
+    if (!title || !artist) { message.textContent = 'Enter a name and artist.'; return; }
+    const user = account?.user.id;
+    const album = {id: crypto.randomUUID(), title, artist};
+    const submit = albumForm.querySelector('[type="submit"]');
+    const cancel = byId('cancel-new-album');
+    submit.disabled = cancel.disabled = true;
+    message.textContent = 'Creating album…';
+    try {
+      if (!localPreview) {
+        await cloudRequest('/rest/v1/music_sync_items', 'POST', {
+          user_id: user, kind: 'album', item_id: album.id, payload: {title, artist}
+        }, true);
+        if (account?.user.id !== user) return;
+      }
+      library.albums ||= [];
+      if (!library.albums.some(entry => entry.id === album.id)) library.albums.push(album);
+      albumDialog.close();
+      document.querySelector('[data-page="Playlists"]').click();
+      libraryDetail = {key: album.id, title: album.title, artist: album.artist, view: 'Albums'};
+      render();
+      byId('library-back').focus();
+    } catch {
+      message.textContent = 'Could not create the album. Try again.';
+    } finally {
+      submit.disabled = cancel.disabled = false;
+    }
+  };
+  albumDialog.oncancel = event => {
+    if (albumForm.querySelector('[type="submit"]').disabled) event.preventDefault();
+  };
+  const playlistSubmit = playlistForm.querySelector('[type="submit"]');
+  const playlistCancel = byId('cancel-playlist');
+  playlistCancel.onclick = () => playlistDialog.close();
+  playlistDialog.oncancel = event => {
+    if (playlistSubmit.disabled) event.preventDefault();
+  };
+  playlistForm.onsubmit = async event => {
+    event.preventDefault();
+    const title = playlistName.value.trim();
+    if (!title) { playlistName.focus(); return; }
+    if (!account && !localPreview) { requireSignIn(); return; }
+    const user = account?.user.id;
+    const playlist = {id: crypto.randomUUID(), title, songIds: []};
+    const message = playlistForm.querySelector('[role="status"]');
+    playlistSubmit.disabled = playlistCancel.disabled = true;
+    message.textContent = 'Creating playlist.';
+    try {
+      if (!localPreview) {
+        await cloudRequest('/rest/v1/music_sync_items', 'POST', {
+          user_id: user, kind: 'playlist', item_id: playlist.id,
+          payload: {title, songIds: []}
+        }, true);
+        if (account?.user.id !== user) return;
+      }
+      if (!library.playlists.some(item => item.id === playlist.id)) library.playlists.push(playlist);
+      playlistDialog.close();
+      document.querySelector('[data-page="Playlists"]').click();
+      selectedPlaylist = {id: playlist.id};
+      rememberHomeItem('playlists', playlist.id);
+      render();
+      byId('playlist-back').focus();
+    } catch {
+      message.textContent = 'Could not create the playlist. Try again.';
+    } finally {
+      playlistSubmit.disabled = playlistCancel.disabled = false;
+    }
+  };
+  async function cloudRequest(path, method = 'GET', data, authenticated = false, extraHeaders = {}) {
+    if (localPreview) throw new Error('Cloud requests are disabled in the demo preview');
+    if (location.protocol !== 'https:') throw new Error('HTTPS required');
+    const headers = {apikey: publishableKey, ...extraHeaders};
+    if (authenticated) {
+      if (account.expires_at <= Date.now() / 1000 + 30) {
+        const session = account;
+        if (!renewing) {
+          renewing = cloudRequest('/auth/v1/token?grant_type=refresh_token', 'POST',
+            {refresh_token: session.refresh_token}).then(next => {
+              if (account !== session) throw new Error('Session changed');
+              account = next;
+              if (rememberedToken) rememberSession(next.refresh_token);
+            }).finally(() => { renewing = null; });
+        }
+        await renewing;
+      }
+      headers.Authorization = 'Bearer ' + account.access_token;
+    }
+    const isMedia = data instanceof Blob;
+    if (data) headers['Content-Type'] = isMedia ? (data.type || 'audio/mpeg') : 'application/json';
+    if (isMedia) headers['x-upsert'] = 'true';
+    const response = await fetch(cloudUrl + path, {method, headers, body: isMedia ? data : data && JSON.stringify(data)});
+    if (!response.ok) {
+      const error = new Error('Account request failed');
+      error.status = response.status;
+      throw error;
+    }
+    if (response.headers.get('Content-Type')?.includes('application/json')) return response.json();
+  }
+
+  const mediaLinks = new Map();
+  function cachedMedia(path) {
+    if (!path || !account || !path.startsWith(account.user.id + '/')) return '';
+    const entry = mediaLinks.get(path);
+    return entry?.expires > Date.now() ? entry.url : '';
+  }
+  async function signedMedia(path) {
+    const owner = account?.user.id;
+    if (!owner || !path?.startsWith(owner + '/')) return '';
+    const cached = cachedMedia(path);
+    if (cached) return cached;
+    const object = path.split('/').map(encodeURIComponent).join('/');
+    const result = await cloudRequest('/storage/v1/object/sign/music-private/' + object, 'POST',
+      {expiresIn: 3600}, true);
+    if (account?.user.id !== owner || !result?.signedURL) return '';
+    const url = cloudUrl + '/storage/v1' + result.signedURL;
+    mediaLinks.set(path, {url, expires: Date.now() + 50 * 60 * 1000});
+    return url;
+  }
+
+  function profilePath() {
+    return '/rest/v1/music_profiles?user_id=eq.' + encodeURIComponent(account.user.id);
+  }
+
+  const importForm = byId('phone-import-form');
+  const importRelease = byId('import-release');
+  const importAlbumId = byId('import-album-id');
+  function showImportStep(albumStep) {
+    page = albumStep ? 'Import Album' : 'Import MP3';
+    byId(albumStep ? 'import-album-page' : 'phone-import').append(importStatus);
+    if (albumStep) {
+      byId('youtube-import-form').hidden = true;
+      byId('open-youtube-import').setAttribute('aria-expanded', 'false');
+      const albums = library.albums || [];
+      const previous = importAlbumId.value;
+      importAlbumId.replaceChildren(...albums.map(album => new Option(album.title, album.id)));
+      if (albums.some(album => album.id === previous)) importAlbumId.value = previous;
+      importRelease.options[1].disabled = !albums.length;
+      if (!albums.length && importRelease.value === 'existing') importRelease.value = 'single';
+    }
+    importRelease.onchange();
+    updateImportFilename();
+    render();
+    window.scrollTo(0, 0);
+    byId(albumStep ? 'import-album-heading' : 'import-heading').focus();
+  }
+  importRelease.onchange = () => {
+    byId('import-existing-album').hidden = importRelease.value !== 'existing';
+    byId('import-new-album').hidden = importRelease.value !== 'new';
+  };
+  const importFile = byId('import-file');
+  const chooseImportFile = byId('choose-import-file');
+  chooseImportFile.onclick = () => importFile.click();
+  function updateImportFilename() {
+    const filename = byId('import-filename');
+    filename.textContent = pendingFiles[0]?.file.name || '';
+    filename.hidden = !filename.textContent;
+  }
+  const importTitle = byId('import-title');
+  const importStatus = byId('import-status');
+  let importId = null;
+  const convertedImports = [];
+  const pendingFiles = [];
+  const nextDraft = () => pendingFiles[0] || convertedImports[0];
+  const draftCount = () => pendingFiles.length + convertedImports.length;
+  const importPreviewAudio = byId('import-preview-audio');
+  const importPreviewToggle = byId('import-preview-toggle');
+  const importPreviewSeek = byId('import-preview-seek');
+  let importPreviewFile;
+  let importPreviewUrl;
+
+  function syncImportPreview(open = page === 'Import MP3') {
+    const file = open && page === 'Import MP3' ? nextDraft()?.file : undefined;
+    if (file === importPreviewFile) return;
+    importPreviewAudio.pause();
+    importPreviewAudio.removeAttribute('src');
+    importPreviewAudio.load();
+    if (importPreviewUrl) URL.revokeObjectURL(importPreviewUrl);
+    importPreviewFile = file;
+    importPreviewUrl = file ? URL.createObjectURL(file) : '';
+    byId('import-preview').hidden = !file;
+    updateImportPreviewControls();
+    if (file) importPreviewAudio.src = importPreviewUrl;
+  }
+
+  function updateImportPreviewControls() {
+    const playing = !importPreviewAudio.paused && !importPreviewAudio.ended;
+    importPreviewToggle.textContent = playing ? '\u275a\u275a' : '\u25b6';
+    importPreviewToggle.setAttribute('aria-label', playing ? 'Pause preview' : 'Play preview');
+    const duration = Number.isFinite(importPreviewAudio.duration) ? importPreviewAudio.duration : 0;
+    importPreviewSeek.disabled = !duration;
+    importPreviewSeek.max = duration;
+    importPreviewSeek.value = importPreviewAudio.currentTime;
+    byId('import-preview-elapsed').textContent = timeLabel(importPreviewAudio.currentTime);
+    byId('import-preview-duration').textContent = timeLabel(duration);
+  }
+
+  importPreviewToggle.onclick = async () => {
+    if (!importPreviewAudio.paused) { importPreviewAudio.pause(); return; }
+    player.pause();
+    if (localPreview) { previewPlaying = false; syncControls(); }
+    try { await importPreviewAudio.play(); }
+    catch (error) {
+      if (error.name !== 'AbortError') importStatus.textContent = 'Could not play this MP3 preview.';
+    }
+  };
+  importPreviewSeek.oninput = () => { importPreviewAudio.currentTime = Number(importPreviewSeek.value); };
+  for (const event of ['loadedmetadata', 'durationchange', 'timeupdate', 'play', 'pause', 'ended']) {
+    importPreviewAudio.addEventListener(event, updateImportPreviewControls);
+  }
+  let conversionController = null;
+  const youtubeForm = byId('youtube-import-form');
+  const youtubeToggle = byId('open-youtube-import');
+  const artworkFile = byId('import-artwork');
+  const youtubeLinks = byId('youtube-links');
+  const addYouTubeLink = byId('add-youtube-link');
+  addYouTubeLink.onclick = () => {
+    if (youtubeLinks.children.length >= 30) return;
+    const row = document.createElement('div');
+    row.className = 'youtube-link-row';
+    const input = document.createElement('input');
+    input.type = 'url';
+    input.maxLength = 2048;
+    input.setAttribute('aria-label', 'YouTube link ' + (youtubeLinks.children.length + 1));
+    row.append(input);
+    youtubeLinks.append(row);
+    addYouTubeLink.disabled = youtubeLinks.children.length >= 30;
+    input.focus();
+  };
+
+  function showYouTubeDraft() {
+    syncImportPreview();
+    const draft = byId('youtube-draft');
+    draft.hidden = !draftCount();
+    draft.textContent = draft.hidden ? '' : draftCount() + (draftCount() === 1 ? ' draft' : ' drafts');
+    byId('remove-import-draft').hidden = draft.hidden;
+    byId('draft-picker-label').hidden = draftCount() < 2;
+    byId('draft-picker').replaceChildren(...[...pendingFiles, ...convertedImports].map((item, index) =>
+      new Option(item.title || item.file.name, index)));
+  }
+
+  function resetYouTubeLinks() {
+    youtubeForm.reset();
+    while (youtubeLinks.children.length > 1) youtubeLinks.lastElementChild.remove();
+    addYouTubeLink.disabled = false;
+  }
+  youtubeToggle.onclick = () => {
+    youtubeForm.hidden = !youtubeForm.hidden;
+    youtubeToggle.setAttribute('aria-expanded', String(!youtubeForm.hidden));
+    if (!youtubeForm.hidden) byId('youtube-link').focus();
+  };
+  youtubeForm.onsubmit = async event => {
+    event.preventDefault();
+    if (conversionController || importForm.querySelector('[type=submit]').disabled) return;
+    if (!account) { requireSignIn(); return; }
+    const fields = [...youtubeLinks.querySelectorAll('input')].filter(input => input.value.trim());
+    if (!fields.length) { importStatus.textContent = 'Paste at least one YouTube video link.'; return; }
+    const links = [];
+    for (const field of fields) {
+      const match = /^https:\/\/(?:(?:www\.|m\.)?youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#].*)?$/.exec(field.value.trim());
+      if (!match) { importStatus.textContent = 'Check this YouTube video link.'; field.focus(); return; }
+      links.push({field, videoId: match[1]});
+    }
+
+    const controller = new AbortController();
+    const user = account.user.id;
+    conversionController = controller;
+    const submit = youtubeForm.querySelector('[type="submit"]');
+    const importSubmit = importForm.querySelector('[type="submit"]');
+    submit.disabled = importSubmit.disabled = importFile.disabled = addYouTubeLink.disabled = true;
+    for (const field of fields) field.disabled = true;
+    let added = 0;
+    let failed = 0;
+    let offline = false;
+    try {
+      for (const [index, {field, videoId}] of links.entries()) {
+        if (controller.signal.aborted || page !== 'Import MP3' || account?.user.id !== user) break;
+        importStatus.textContent = 'Converting ' + (index + 1) + ' of ' + links.length + ' to MP3.';
+        try {
+          const converterOrigin = document.querySelector('meta[name="youtube-converter-origin"]').content;
+          const response = await fetch(converterOrigin + '/api/youtube-mp3', {
+            method: 'POST',
+            headers: {Authorization: 'Bearer ' + account.access_token, 'Content-Type': 'application/json'},
+            body: JSON.stringify({videoId}),
+            signal: controller.signal
+          });
+          if ([404, 405, 503].includes(response.status)) { offline = true; break; }
+          if (!response.ok || !response.headers.get('Content-Type')?.startsWith('audio/mpeg')) {
+            failed++;
+            continue;
+          }
+          const mp3 = await response.blob();
+          if (controller.signal.aborted || page !== 'Import MP3' || account?.user.id !== user) break;
+          if (!mp3.size) { failed++; continue; }
+          let title = '';
+          try { title = decodeURIComponent(response.headers.get('X-Video-Title') || ''); } catch {}
+          const firstDraft = !draftCount();
+          convertedImports.push({file: new File([mp3], videoId + '.mp3', {type: 'audio/mpeg'}), title});
+          if (firstDraft && !importTitle.value.trim()) importTitle.value = title;
+          field.value = '';
+          added++;
+        } catch {
+          if (controller.signal.aborted) break;
+          failed++;
+        }
+      }
+      if (controller.signal.aborted || page !== 'Import MP3' || account?.user.id !== user) return;
+      if (!offline && !failed) {
+        resetYouTubeLinks();
+        youtubeForm.hidden = true;
+        youtubeToggle.setAttribute('aria-expanded', 'false');
+      }
+      importStatus.textContent = added + ' of ' + links.length + ' MP3s ready.' +
+        (offline ? ' YouTube conversion is unavailable on this host.' :
+          failed ? ' ' + failed + ' could not be converted.' : '') +
+        (convertedImports.length ? ' Enter the details for each draft and save it.' : '');
+      showYouTubeDraft();
+      if (convertedImports.length && !pendingFiles.length) importTitle.focus();
+    } finally {
+      conversionController = null;
+      submit.disabled = importSubmit.disabled = importFile.disabled = false;
+      addYouTubeLink.disabled = youtubeLinks.children.length >= 30;
+      for (const field of fields) field.disabled = false;
+    }
+  };
+  let returnFromImport;
+  function openSongImport(returnButton) {
+    if (!account && !localPreview) { requireSignIn(); return; }
+    returnFromImport = {
+      page, libraryDetail, selectedPlaylist, scroll: window.scrollY, button: returnButton
+    };
+    if (!byId('expanded').hidden) showExpanded(false);
+    byId('import-back').setAttribute('aria-label', 'Back to previous page');
+    page = 'Import MP3';
+    showImportStep(false);
+    render();
+    window.scrollTo(0, 0);
+    byId('import-heading').focus();
+  }
+  byId('add-import-song').onclick = () => {
+    addMenu.close();
+    openSongImport(byId('open-add'));
+  };
+  byId('import-back').onclick = () => {
+    if (byId('finish-song-import').disabled) return;
+    conversionController?.abort();
+    if (!returnFromImport) return;
+    ({page, libraryDetail, selectedPlaylist} = returnFromImport);
+    render();
+    returnFromImport.button.focus({preventScroll: true});
+    window.scrollTo(0, returnFromImport.scroll);
+    returnFromImport = null;
+  };
+  function showCurrentDraft() {
+    importTitle.value = nextDraft()?.title || '';
+    byId('import-artist').value = nextDraft()?.artist || '';
+    importId = nextDraft()?.id || null;
+    updateImportFilename();
+    showYouTubeDraft();
+  }
+  importFile.onchange = () => {
+    const hasLocalDraft = pendingFiles.length > 0;
+    for (const file of importFile.files) {
+      if (!file.size || !/\.mp3$/i.test(file.name)) continue;
+      if (!pendingFiles.some(item => item.file.name === file.name && item.file.size === file.size &&
+          item.file.lastModified === file.lastModified)) {
+        pendingFiles.push({file, title:file.name.replace(/\.mp3$/i, '')});
+      }
+    }
+    importFile.value = '';
+    if (!hasLocalDraft && pendingFiles.length) showCurrentDraft();
+    else showYouTubeDraft();
+  };
+  byId('draft-picker').onchange = event => {
+    const position = Number(event.currentTarget.value);
+    if (!position || byId('finish-song-import').disabled) return;
+    const active = nextDraft();
+    active.title = importTitle.value;
+    active.artist = byId('import-artist').value;
+    active.id = importId;
+    const inFiles = position < pendingFiles.length;
+    const [selected] = inFiles ? pendingFiles.splice(position, 1) : convertedImports.splice(position - pendingFiles.length, 1);
+    pendingFiles.unshift(selected);
+    showCurrentDraft();
+  };
+  byId('remove-import-draft').onclick = () => {
+    if (byId('finish-song-import').disabled) return;
+    (pendingFiles.length ? pendingFiles : convertedImports).shift();
+    showCurrentDraft();
+  };
+  byId('import-album-back').onclick = () => {
+    importStatus.textContent = '';
+    showImportStep(false);
+  };
+  importForm.onsubmit = byId('import-album-step').onsubmit = async event => {
+    event.preventDefault();
+    const file = nextDraft()?.file;
+    if (byId('finish-song-import').disabled || conversionController) return;
+    const title = importTitle.value.trim();
+    const artist = byId('import-artist').value.trim();
+    if (!file || !title || !/\.mp3$/i.test(file.name) || !file.size) {
+      importStatus.textContent = 'Choose a nonempty MP3 and enter a title.';
+      return;
+    }
+    if (!account && !localPreview) { requireSignIn(); return; }
+    if (page === 'Import MP3') {
+      importStatus.textContent = '';
+      showImportStep(true);
+      return;
+    }
+    const creatingAlbum = importRelease.value === 'new';
+    const albumTitle = byId('import-album-title').value.trim();
+    const albumArtist = byId('import-album-artist').value.trim();
+    const albumCover = byId('import-album-cover').files[0];
+    const existingAlbum = importRelease.value === 'existing' ?
+      library.albums?.find(album => album.id === importAlbumId.value) : null;
+    if ((creatingAlbum && (!albumTitle || !albumArtist || !albumCover)) ||
+        (importRelease.value === 'existing' && !existingAlbum)) {
+      importStatus.textContent = creatingAlbum ? 'Enter an album name, artist, and cover.' : 'Choose an existing album.';
+      return;
+    }
+    const user = account?.user.id;
+    importId ||= crypto.randomUUID();
+    const id = importId;
+    const album = creatingAlbum ? {id: 'album-' + id, title: albumTitle, artist: albumArtist} : existingAlbum;
+    const order = album ? 1 + library.songs.reduce((max, song) =>
+      song.albumId === album.id ? Math.max(max, Number(song.order) || 0) : max, 0) : undefined;
+    const artwork = creatingAlbum ? albumCover : album ? null : artworkFile.files[0];
+    const submit = byId('finish-song-import');
+    const cancel = byId('import-album-back');
+    submit.disabled = cancel.disabled = importFile.disabled = chooseImportFile.disabled = true;
+    importStatus.textContent = localPreview ? '' : 'Uploading your song…';
+    try {
+      if (localPreview) {
+        if (creatingAlbum) (library.albums ||= []).push(album);
+        library.songs.push({id, title, artist, album: album?.title || '', albumId: album?.id, order});
+      } else {
+        const path = user + '/' + id + '.mp3';
+        await cloudRequest('/storage/v1/object/music-private/' + path, 'POST', file, true, {'x-upsert': 'true'});
+        let artPath;
+        if (artwork) {
+          artPath = user + '/' + (creatingAlbum ? album.id : id) + '.' + ({'image/png': 'png', 'image/webp': 'webp'}[artwork.type] || 'jpg');
+          await cloudRequest('/storage/v1/object/music-private/' + artPath, 'POST', artwork, true, {'x-upsert': 'true'});
+        }
+        if (account?.user.id !== user) return;
+        const records = [{
+          user_id: user, kind: 'song', item_id: id,
+          payload: {title, artist, audioPath: path, artPath: album ? undefined : artPath, albumId: album?.id, order, source: 'phone'}
+        }];
+        if (creatingAlbum) records.push({
+          user_id: user, kind: 'album', item_id: album.id, payload: {title: album.title, artist: album.artist, artPath}
+        });
+        await cloudRequest('/rest/v1/music_sync_items?on_conflict=user_id,kind,item_id', 'POST', records, true, {'Prefer': 'resolution=merge-duplicates'});
+      }
+      importForm.reset();
+      byId('import-album-step').reset();
+      if (file === pendingFiles[0]?.file) pendingFiles.shift();
+      else if (file === convertedImports[0]?.file) convertedImports.shift();
+      if (!localPreview) await refresh();
+      if (album && draftCount()) {
+        importRelease.value = 'existing';
+        if (!Array.from(importAlbumId.options).some(option => option.value === album.id)) {
+          importAlbumId.add(new Option(album.title, album.id));
+        }
+        importAlbumId.value = album.id;
+      }
+      showImportStep(false);
+      showCurrentDraft();
+      importStatus.textContent = localPreview ? 'Sample song added to the preview.' : 'Song imported. Windows will sync it automatically.';
+      if (draftCount()) importStatus.textContent = 'Song imported. ' + draftCount() + ' drafts remaining.';
+    } catch {
+      importStatus.textContent = 'Import could not finish. Check your connection and try again.';
+    } finally {
+      submit.disabled = cancel.disabled = importFile.disabled = chooseImportFile.disabled = false;
+    }
+  };
+
+  const profileStatus = byId('profile-status');
+  const authStatus = byId('auth-status');
+  function openAuth(create) {
+    authFormOpen = true;
+    byId('auth-welcome').hidden = true;
+    if (create !== creatingAccount) createAccountButton.click();
+    byId('auth-title').textContent = create ? 'Create Account' : 'Log In';
+    render();
+    byId('profile-email').focus();
+  }
+  byId('welcome-login').onclick = () => openAuth(false);
+  byId('preview-sign-in').onclick = () => {
+    if (tunnelPreview) unlockPreview();
+  };
+  byId('welcome-create').onclick = () => openAuth(true);
+
+  const avatar = byId('profile-avatar').querySelector('img');
+  const navAvatar = byId('nav-profile').querySelector('img');
+  const navProfileIcon = byId('nav-profile').querySelector('svg');
+  navAvatar.onload = () => {
+    navAvatar.hidden = false;
+    navProfileIcon.setAttribute('hidden', '');
+  };
+  function setAvatar(url) {
+    navAvatar.hidden = true;
+    navProfileIcon.removeAttribute('hidden');
+    if (url) navAvatar.src = url;
+    else navAvatar.removeAttribute('src');
+    avatar.hidden = !url;
+    if (url) avatar.src = url;
+    else avatar.removeAttribute('src');
+  }
+  byId('profile-avatar').onclick = () => byId('avatar-file').click();
+  byId('avatar-file').onchange = async event => {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file || (!account && !previewUnlocked)) return;
+    const source = URL.createObjectURL(file);
+    const owner = account?.user.id;
+    try {
+      const image = new Image();
+      image.src = source;
+      await image.decode();
+      const side = Math.min(image.naturalWidth, image.naturalHeight);
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 256;
+      canvas.getContext('2d').drawImage(image, (image.naturalWidth-side)/2, (image.naturalHeight-side)/2,
+        side, side, 0, 0, 256, 256);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .88));
+      if (!blob) throw new Error();
+      if (owner && account?.user.id === owner) {
+        const path = owner + '/avatar-' + crypto.randomUUID() + '.jpg';
+        await cloudRequest('/storage/v1/object/music-private/' + path, 'POST', blob, true);
+        await cloudRequest(profilePath(), 'PATCH', {avatar_path: path}, true);
+        if (account?.user.id === owner) setAvatar(await signedMedia(path));
+      } else if (previewUnlocked) {
+        setAvatar(canvas.toDataURL('image/jpeg'));
+      }
+    } catch { profileStatus.textContent = 'Could not save your profile picture.'; }
+    finally { URL.revokeObjectURL(source); }
+  };
+
+  function listeningStats() {
+    try { return JSON.parse(localStorage.getItem('bogmusic-stats:' + account.user.id)) ||
+      {total: 0, recent: {}, tracks: {}, artists: {}}; }
+    catch { return {total: 0, recent: {}, tracks: {}, artists: {}}; }
+  }
+  let syncedListening = {owner: null, items: []};
+  let syncingListening = false;
+  let uploadedListening = '';
+  function listeningDay(time) {
+    const date = new Date(time);
+    return new Date(time - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  }
+  function restoreListeningCache(owner) {
+    if (!owner || syncedListening.owner === owner) return;
+    let items = [];
+    try {
+      const cached = JSON.parse(localStorage.getItem('bogmusic-synced-stats:' + owner) || '[]');
+      if (Array.isArray(cached)) items = cached;
+    } catch {}
+    syncedListening = {owner, items};
+  }
+  async function syncListeningStats() {
+    const owner = account?.user.id;
+    if (!owner || syncingListening) return;
+    syncingListening = true;
+    try {
+      const cacheKey = 'bogmusic-synced-stats:' + owner;
+      restoreListeningCache(owner);
+      const deviceKey = 'bogmusic-listening-device';
+      let device = localStorage.getItem(deviceKey);
+      if (!device) {
+        device = 'listening-' + crypto.randomUUID();
+        localStorage.setItem(deviceKey, device);
+      }
+      const rows = await cloudRequest('/rest/v1/music_sync_items?select=item_id,payload&kind=eq.playback&item_id=like.listening-*&user_id=eq.' +
+        encodeURIComponent(owner), 'GET', undefined, true);
+      if (account?.user.id !== owner) return;
+      syncedListening = {owner, items: rows.filter(row => row.item_id !== device).flatMap(row => row.payload?.items || [])};
+      try { localStorage.setItem(cacheKey, JSON.stringify(syncedListening.items)); } catch {}
+      recordListeningTime();
+      if (page === 'Profile') renderStats();
+      const stats = listeningStats();
+      const days = new Map();
+      for (const [minute, seconds] of Object.entries(stats.recent)) {
+        const day = listeningDay(+minute);
+        days.set(day, (days.get(day) || 0) + seconds);
+      }
+      const items = [...days].map(([day, seconds]) => ({day, id: 'time', seconds, plays: 0}));
+      items.push({day: '1970-01-01', id: 'time', seconds: Math.max(0, stats.total - items.reduce((sum, item) => sum + item.seconds, 0)), plays: 0});
+      for (const [key, info] of Object.entries(stats.tracks)) {
+        items.push({day: '1970-01-01', id: key.slice(1), title: info.name, seconds: 0, plays: info.count});
+      }
+      for (const [key, info] of Object.entries(stats.artists)) {
+        items.push({day: '1970-01-01', id: 'artist' + key, artist: info.name, seconds: 0, plays: info.count});
+      }
+      const fingerprint = JSON.stringify([owner, items]);
+      if (stats.total > 0 && fingerprint !== uploadedListening) {
+        await cloudRequest('/rest/v1/music_sync_items?on_conflict=user_id,kind,item_id', 'POST', {
+          user_id: owner, kind: 'playback', item_id: device, payload: {items}
+        }, true, {Prefer: 'resolution=merge-duplicates'});
+        uploadedListening = fingerprint;
+      }
+    } catch {
+      // Keep local history and retry on the next poll.
+    } finally { syncingListening = false; }
+  }
+  function renderStats() {
+    restoreListeningCache(account?.user.id);
+    const stats = account ? listeningStats() : {total: 0, recent: {}, tracks: {}, artists: {}};
+    const favorite = entries => Object.values(entries).sort((a,b) => b.count - a.count)[0]?.name || 'No listening yet';
+    const cutoff = listeningDay(Date.now() - 6 * 86400000);
+    let week = Object.entries(stats.recent).filter(([minute]) => listeningDay(+minute) >= cutoff)
+      .reduce((sum, [,seconds]) => sum + seconds, 0);
+    const addCount = (entries, key, name, count) => {
+      entries[key] = {name, count: (entries[key]?.count || 0) + count};
+    };
+    if (account && syncedListening.owner === account.user.id) {
+      for (const item of syncedListening.items) {
+        stats.total += Number(item.seconds) || 0;
+        if (item.day >= cutoff) week += Number(item.seconds) || 0;
+        const plays = Number(item.plays) || 0;
+        if (!plays) continue;
+        if (item.title) addCount(stats.tracks, ':' + item.id, item.title, plays);
+        for (const name of (item.artist || '').split(/,\s+/).filter(Boolean)) {
+          addCount(stats.artists, ':' + name, name, plays);
+        }
+      }
+    }
+    const songStat = byId('stat-song');
+    const topTrack = Object.entries(stats.tracks).sort((a,b) => b[1].count - a[1].count)[0];
+    const song = topTrack && library.songs.find(track => ':' + track.id === topTrack[0]);
+    songStat.textContent = favorite(stats.tracks);
+    if (song) {
+      const artist = document.createElement('small');
+      artist.textContent = song.artist || '';
+      songStat.prepend(artwork(song));
+      songStat.append(artist);
+    }
+    byId('stat-artist').textContent = favorite(stats.artists);
+    byId('stat-total').textContent = (stats.total / 3600).toFixed(2) + ' h';
+    byId('stat-week').textContent = (week / 3600).toFixed(2) + ' h';
+  }
+  let listeningClock;
+  let lastListenTrack = '';
+  player.addEventListener('playing', () => {
+    const song = queue[index];
+    if (!account || !song || lastListenTrack === song.id) return;
+    lastListenTrack = song.id;
+    const stats = listeningStats();
+    for (const [entries,key,name] of [[stats.tracks, song.id, song.title], [stats.artists, song.artist, song.artist]]) {
+      if (!key) continue;
+      const safeKey = ':' + key;
+      entries[safeKey] = {name, count: (entries[safeKey]?.count || 0) + 1};
+    }
+    try { localStorage.setItem('bogmusic-stats:' + account.user.id, JSON.stringify(stats)); } catch {}
+  });
+  function recordListeningTime(event) {
+    const now = Date.now();
+    if (event?.type === 'timeupdate' && listeningClock && now - listeningClock.time < 1000) return;
+    const owner = account?.user.id;
+    const track = queue[index]?.id;
+    const position = player.currentTime;
+    const previous = listeningClock;
+    listeningClock = owner && track && !player.paused && !player.seeking && !player.ended
+      ? {owner, track, position, time: now} : null;
+    if (!previous || previous.owner !== owner || previous.track !== track || player.seeking) return;
+    const elapsed = (position - previous.position) / (player.playbackRate || 1);
+    if (elapsed <= 0 || elapsed > (now - previous.time) / 1000 + 0.5) return;
+    const stats = listeningStats();
+    const minute = Math.floor(now / 60000) * 60000;
+    stats.total += elapsed;
+    stats.recent[minute] = (stats.recent[minute] || 0) + elapsed;
+    for (const key of Object.keys(stats.recent)) if (+key <= now - 604800000) delete stats.recent[key];
+    try { localStorage.setItem('bogmusic-stats:' + owner, JSON.stringify(stats)); } catch {}
+  }
+  for (const event of ['playing', 'timeupdate', 'pause', 'ended', 'seeking', 'emptied']) {
+    player.addEventListener(event, recordListeningTime);
+  }
+  setInterval(() => { if (!document.hidden || !player.paused) syncListeningStats(); }, 5000);
+  document.addEventListener('visibilitychange', () => {
+    recordListeningTime();
+    syncListeningStats();
+  });
+  async function loadAccount() {
+    syncListeningStats();
+    const email = account.user.email;
+    const fallback = email.split('@')[0];
+    byId('account-email').textContent = email;
+    byId('display-name').value = fallback;
+    byId('profile-username').textContent = fallback;
+    setAvatar('');
+    render();
+    const libraryRefresh = refresh();
+    try {
+      const [profile] = await cloudRequest(profilePath(), 'GET', undefined, true);
+      if (profile) {
+        byId('display-name').value = profile.display_name;
+        byId('profile-username').textContent = profile.display_name;
+        if (profile.avatar_path) setAvatar(await signedMedia(profile.avatar_path));
+      }
+      else await cloudRequest('/rest/v1/music_profiles', 'POST',
+        {user_id: account.user.id, display_name: fallback}, true);
+    } catch {
+      profileStatus.textContent = 'Signed in. The saved profile could not be loaded.';
+    }
+    await libraryRefresh;
+  }
+
+  async function restoreAccount() {
+    if (!rememberedToken) { await refresh(); return; }
+    const token = rememberedToken;
+    const submit = byId('profile-login').querySelector('[type="submit"]');
+    submit.disabled = true;
+    try {
+      account = await cloudRequest('/auth/v1/token?grant_type=refresh_token', 'POST',
+        {refresh_token: token});
+      rememberSession(account.refresh_token);
+      await loadAccount();
+    } catch (error) {
+      if (error.status === 400 || error.status === 401) rememberSession(null);
+      profileStatus.textContent = 'Could not restore your sign-in. Sign in again or reload to retry.';
+      await refresh();
+    } finally { submit.disabled = false; }
+  }
+
+  const createAccountButton = byId('profile-create');
+  let creatingAccount = false;
+  createAccountButton.onclick = () => {
+    creatingAccount = !creatingAccount;
+    byId('auth-title').textContent = creatingAccount ? 'Create Account' : 'Log In';
+    const form = byId('profile-login');
+    form.querySelector('[type="submit"]').textContent = creatingAccount ? 'Create Account' : 'Sign In';
+    createAccountButton.textContent = creatingAccount ? 'Back to Sign In' : 'Create Account';
+    byId('profile-password').autocomplete = creatingAccount ? 'new-password' : 'current-password';
+    byId('profile-password').minLength = creatingAccount ? 6 : 0;
+    byId('remember-account').closest('label').hidden = creatingAccount;
+    authStatus.textContent = '';
+    byId('profile-email').focus();
+  };
+  function unlockPreview() {
+    previewUnlocked = true;
+    byId('profile-username').textContent = 'Preview Listener';
+    byId('display-name').value = 'Preview Listener';
+    byId('account-email').textContent = '';
+    byId('profile-password').value = '';
+    render();
+  }
+  byId('profile-login').onsubmit = async event => {
+    event.preventDefault();
+    const submit = event.currentTarget.querySelector('[type="submit"]');
+    const password = byId('profile-password');
+    if (localPreview) {
+      unlockPreview();
+      return;
+    }
+    submit.disabled = createAccountButton.disabled = true;
+    authStatus.textContent = '';
+    try {
+      if (creatingAccount) {
+        await cloudRequest('/auth/v1/signup', 'POST',
+          {email: byId('profile-email').value.trim(), password: password.value});
+        password.value = '';
+        createAccountButton.disabled = false;
+        createAccountButton.click();
+        authStatus.textContent = 'Check your email for a confirmation link, then sign in.';
+        return;
+      }
+      account = await cloudRequest('/auth/v1/token?grant_type=password', 'POST',
+        {email: byId('profile-email').value.trim(), password: password.value});
+      password.value = '';
+      rememberSession(byId('remember-account').checked ? account.refresh_token : null);
+      await loadAccount();
+    } catch {
+      authStatus.textContent = creatingAccount
+        ? 'Could not create your account. Check your email and password, then try again.'
+        : 'Could not sign in. Check your email, password, and confirmation.';
+    } finally {
+      submit.disabled = createAccountButton.disabled = false;
+    }
+  };
+  function showNameEditor(open, restoreFocus = false) {
+    const username = byId('profile-username');
+    const field = byId('display-name');
+    byId('profile-details').hidden = !open;
+    username.setAttribute('aria-expanded', String(open));
+    if (open) {
+      field.value = username.textContent;
+      profileStatus.textContent = '';
+      field.focus();
+      field.select();
+    } else if (restoreFocus) {
+      username.focus();
+    }
+  }
+  byId('profile-username').onclick = () => showNameEditor(true);
+  byId('cancel-name').onclick = () => showNameEditor(false, true);
+  byId('profile-details').onsubmit = async event => {
+    event.preventDefault();
+    const name = byId('display-name').value.trim();
+    if (!name) return;
+    const submit = event.currentTarget.querySelector('[type="submit"]');
+    const owner = account?.user.id;
+    submit.disabled = true;
+    try {
+      if (!previewUnlocked) {
+        if (!owner) return;
+        await cloudRequest(profilePath(), 'PATCH', {display_name: name}, true);
+        if (account?.user.id !== owner) return;
+      }
+      byId('profile-username').textContent = name;
+      showNameEditor(false, page === 'Profile' && !byId('profile-details').hidden);
+      profileStatus.textContent = 'Name saved.';
+    } catch {
+      profileStatus.textContent = 'Could not save your name.';
+    } finally {
+      submit.disabled = false;
+    }
+  };
+  byId('sign-out').onclick = async () => {
+    closeTrackPicker();
+    conversionController?.abort();
+    convertedImports.length = pendingFiles.length = 0;
+    importId = null;
+    importForm.reset();
+    showYouTubeDraft();
+    youtubeForm.reset();
+    importStatus.textContent = '';
+    try {
+      await cloudRequest('/auth/v1/logout?scope=local', 'POST', undefined, true);
+    } catch {
+      // Clear this page's session even if the network is down.
+    }
+    account = null;
+    previewPlaying = false;
+    queuePlaylist = null;
+    previewUnlocked = false;
+    authFormOpen = false;
+    lastListenTrack = '';
+    setAvatar('');
+    byId('auth-welcome').hidden = false;
+    byId('auth-title').textContent = 'BogMusic';
+    authStatus.textContent = '';
+    rememberSession(null);
+    lastLibrary = '';
+    mediaLinks.clear();
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+    queue = [];
+    originalQueue = [];
+    index = -1;
+    library = {songs: [], playlists: []};
+    byId('current-title').textContent = 'Nothing playing';
+    byId('current-artist').textContent = '';
+    byId('current-art').replaceChildren(artwork(null));
+    byId('open-player').disabled = true;
+    byId('mini-toggle').disabled = true;
+    nowPlayingMetadata = null;
+    if ('mediaSession' in navigator) navigator.mediaSession.metadata = null;
+    profileStatus.textContent = '';
+    render();
+    await refresh();
+  };
+  setInterval(() => { if (!document.hidden) refresh(); }, 10000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh();
+  });
+  window.addEventListener('pageshow', () => { refresh(); });
+  byId('next').onclick = () => nextTrack(true);
+  byId('previous').onclick = () => play(index - 1);
+  player.addEventListener('timeupdate', () => {
+    if (player.paused || !Number.isFinite(player.duration) || player.duration - player.currentTime > 20) return;
+    const path = queue[repeatSong ? index : index + 1]?.audioPath;
+    if (!path || cachedMedia(path) || (lastPrefetch.path === path && Date.now() - lastPrefetch.at < 5000)) return;
+    lastPrefetch = {path, at:Date.now()};
+    signedMedia(path).catch(() => {});
+  });
+  player.addEventListener('ended', () => nextTrack());
+  player.addEventListener('playing', () => {
+    const song = queue[index];
+    if (account && song) {
+      rememberHomeItem('songs', song.id);
+      if (page === 'Home' && !libraryDetail) renderMobileHome();
+    }
+    publishNowPlaying(nowPlayingMetadata);
+  });
+  player.addEventListener('error', () => {
+    const song = queue[index];
+    if (!localPreview && account && song?.audioPath && player.currentTime < 1 && !retriedAudio) {
+      retriedAudio = true;
+      const request = playbackRequest;
+      startTrackAudio(song, request, true).catch(error => {
+        if (request === playbackRequest && error.name !== 'AbortError') {
+          status.textContent = 'Could not continue playback. Tap Play to retry.';
+        }
+      });
+      return;
+    }
+    status.textContent = "Couldn't load this MP3. Tap Play to retry.";
+  });
+  const sheet = byId('music-sheet');
+  const sheetBody = byId('music-sheet-body');
+  const sheetStatus = byId('music-sheet-status');
+  byId('music-sheet-close').onclick = () => sheet.close();
+  function showSheet(title, content) {
+    byId('music-sheet-title').textContent = title;
+    sheetStatus.textContent = '';
+    sheetBody.replaceChildren(content);
+    if (!sheet.open) sheet.showModal();
+  }
+  function actionButton(label, action, danger = false) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    if (danger) button.className = 'danger';
+    button.onclick = async () => {
+      const controls = [...sheetBody.querySelectorAll('button')];
+      controls.forEach(control => { control.disabled = true; });
+      sheetStatus.textContent = '';
+      try { await action(); }
+      catch { sheetStatus.textContent = 'Could not finish. Check your connection and try again.'; }
+      finally { controls.forEach(control => { control.disabled = false; }); }
+    };
+    return button;
+  }
+  function field(name, input) {
+    const label = document.createElement('label');
+    label.append(name, input);
+    return label;
+  }
+  function fields() {
+    const panel = document.createElement('div');
+    panel.className = 'sheet-fields';
+    return panel;
+  }
+  async function patchItem(kind, id, changes, user = account?.user.id) {
+    const collection = library[kind === 'playlist' ? 'playlists' : kind + 's'];
+    if (localPreview) {
+      const position = collection.findIndex(item => item.id === id);
+      if (position < 0) throw new Error('Item no longer exists');
+      if (changes === null) collection.splice(position, 1);
+      else Object.assign(collection[position], typeof changes === 'function' ? changes(collection[position]) : changes);
+      render();
+      return;
+    }
+    const query = new URLSearchParams({user_id:'eq.' + user, kind:'eq.' + kind, item_id:'eq.' + id});
+    const route = '/rest/v1/music_sync_items?' + query;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (!user || account?.user.id !== user) throw new Error('Session changed');
+      const [record] = await cloudRequest(route + '&select=payload,revision', 'GET', undefined, true);
+      if (!record?.payload || account?.user.id !== user) throw new Error('Item unavailable');
+      const delta = typeof changes === 'function' ? changes(record.payload) : changes;
+      const result = await cloudRequest(route + '&revision=eq.' + record.revision, 'PATCH',
+        {payload: delta === null ? null : {...record.payload, ...delta}}, true, {Prefer:'return=representation'});
+      if (result?.length) { await refresh(); return; }
+    }
+    throw new Error('Item changed while editing');
+  }
+  async function squareArtwork(url) {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const side = Math.min(image.naturalWidth, image.naturalHeight);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 512;
+    canvas.getContext('2d').drawImage(image, (image.naturalWidth - side) / 2,
+      (image.naturalHeight - side) / 2, side, side, 0, 0, 512, 512);
+    const jpeg = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+    if (!jpeg) throw new Error('Unreadable image');
+    return jpeg;
+  }
+  async function uploadArtwork(file, user) {
+    if (localPreview) return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+    if (!user || account?.user.id !== user) throw new Error('Session changed');
+    const path = user + '/' + crypto.randomUUID() + '.jpg';
+    await cloudRequest('/storage/v1/object/music-private/' + path, 'POST', file, true);
+    return path;
+  }
+  async function selectedArtwork(input, user) {
+    if (!input.files[0]) return '';
+    const url = URL.createObjectURL(input.files[0]);
+    try { return await uploadArtwork(await squareArtwork(url), user); }
+    finally { URL.revokeObjectURL(url); }
+  }
+  function editDetails(kind, item) {
+    const form = fields();
+    const title = Object.assign(document.createElement('input'), {value:item.title, maxLength:160});
+    const artist = Object.assign(document.createElement('input'), {value:item.artist || '', maxLength:160});
+    const image = Object.assign(document.createElement('input'), {type:'file', accept:'image/*'});
+    form.append(field('Title', title), field('Artist', artist), field('Artwork', image));
+    const user = account?.user.id;
+    form.append(actionButton('Save changes', async () => {
+      if (!title.value.trim() || !artist.value.trim()) { sheetStatus.textContent = 'Enter a title and artist.'; return; }
+      const artPath = await selectedArtwork(image, user);
+      const changes = {title:title.value.trim(), artist:artist.value.trim()};
+      if (artPath) Object.assign(changes, localPreview ? {artUrl:artPath, hasArtwork:true} :
+        kind === 'song' ? {artPath, customArtwork:true} : {artPath});
+      await patchItem(kind, item.id, changes, user);
+      if (kind === 'album' && libraryDetail?.key === item.id) {
+        Object.assign(libraryDetail, {title:changes.title, artist:changes.artist});
+        render();
+      }
+      sheet.close();
+    }));
+    showSheet(kind === 'album' ? 'Edit album' : 'Edit song', form);
+  }
+  function chooseDestination(song, kind) {
+    const albums = kind === 'album';
+    const choices = albums ? (library.albums || []).filter(item => item.id !== song.albumId) : library.playlists;
+    const panel = fields();
+    if (!choices.length) panel.textContent = albums ? 'Create another album first.' : 'Create a playlist first.';
+    else {
+      const select = document.createElement('select');
+      select.replaceChildren(...choices.map(item => new Option(item.title, item.id)));
+      panel.append(field(albums ? 'Album' : 'Playlist', select), actionButton('Save', async () => {
+        if (albums) {
+          const albumId = select.value;
+          const order = 1 + library.songs.reduce((max, item) =>
+            item.albumId === albumId ? Math.max(max, Number(item.order) || 0) : max, 0);
+          await patchItem('song', song.id, {albumId, order, ...(localPreview ? {album:choices.find(album => album.id === albumId).title} : {})});
+        } else {
+          await patchItem('playlist', select.value, item => ({songIds:[...new Set([...(item.songIds || []), song.id])]}));
+        }
+        sheet.close();
+      }));
+    }
+    showSheet(albums ? (song.albumId ? 'Move to another album' : 'Add to album') : 'Add to playlist', panel);
+  }
+  function bindSongHold(row, openOptions) {
+    let timer;
+    let press;
+    let held = false;
+    const cancel = () => {
+      clearTimeout(timer);
+      press = null;
+    };
+    row.classList.add('hold-song');
+    row.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      cancel();
+      held = false;
+      press = {id:event.pointerId, x:event.clientX, y:event.clientY};
+      row.setPointerCapture(event.pointerId);
+      timer = setTimeout(() => {
+        if (!row.isConnected) { cancel(); return; }
+        held = true;
+        cancel();
+        openOptions();
+      }, 500);
+    });
+    row.addEventListener('pointermove', event => {
+      if (press?.id === event.pointerId && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) {
+        held = true;
+        cancel();
+      }
+    });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      row.addEventListener(type, event => { if (press?.id === event.pointerId) cancel(); });
+    }
+    row.addEventListener('contextmenu', event => {
+      event.preventDefault();
+      if (event.button === 2 || event.detail === 0 && event.pointerType === '') openOptions();
+    });
+    row.addEventListener('click', event => {
+      if (!held || event.detail === 0 && !event.pointerType) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, {capture:true});
+  }
+  byId('collection-more').onclick = () => {
+    if (libraryDetail?.view === 'Albums') openCollectionOptions('album', libraryDetail.key);
+    else if (selectedPlaylist?.liked) {
+      const panel = fields();
+      for (const label of ['Rename', 'Delete']) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.disabled = true;
+        panel.append(button);
+      }
+      panel.append(document.createTextNode('Liked Songs is a built-in collection.'));
+      showSheet('Liked Songs', panel);
+    } else if (activePlaylist()) openCollectionOptions('playlist', activePlaylist().id);
+  };
+  function openCollectionOptions(kind, id) {
+    if (!(account || previewUnlocked)) return;
+    const artist = kind === 'artist';
+    const item = artist ? {title:id} :
+      (kind === 'album' ? library.albums : library.playlists)?.find(row => row.id === id);
+    if (!item) return;
+    const owner = account?.user.id;
+    const panel = fields();
+    const label = artist ? 'Edit' : 'Rename';
+    panel.append(actionButton(label, () => {
+      const form = fields();
+      const name = Object.assign(document.createElement('input'), {value:item.title, maxLength:160});
+      form.append(field('Name', name), actionButton('Save', async () => {
+        const value = name.value.trim();
+        if (!value || (artist && value.includes(','))) {
+          sheetStatus.textContent = artist ? 'Enter one artist name.' : 'Enter a name.';
+          return;
+        }
+        if (artist) {
+          for (const song of library.songs.slice()) {
+            const names = (song.artist || '').split(',').map(part => part.trim());
+            if (names.includes(id)) {
+              await patchItem('song', song.id, {artist:[...new Set(names.map(part => part === id ? value : part))].join(', ')}, owner);
+            }
+          }
+        } else await patchItem(kind, id, {title:value}, owner);
+        sheet.close();
+      }));
+      showSheet(label + ' ' + kind, form);
+    }));
+    if (!artist) panel.append(actionButton('Add Songs', () => {
+      sheet.close();
+      openTrackPicker(kind, id);
+    }));
+    if (kind === 'album') panel.append(actionButton('Edit Album', () => editDetails('album', item)));
+    if (!artist) panel.append(actionButton('Delete', () => {
+      const confirmation = fields();
+      confirmation.append(document.createTextNode('Delete this ' + kind + '? Its songs will stay in your library.'));
+      confirmation.append(actionButton('Delete ' + kind, async () => {
+        if (kind === 'album') {
+          for (const song of library.songs.filter(song => albumKey(song) === id)) {
+            await patchItem('song', song.id, {albumId:'', album:''}, owner);
+          }
+        }
+        await patchItem(kind, id, null, owner);
+        sheet.close();
+      }, true));
+      showSheet('Delete ' + kind, confirmation);
+    }, true));
+    showSheet(item.title, panel);
+  }
+  function openSongOptions(id, playlistId) {
+    const song = library.songs.find(item => item.id === id);
+    if (!song || !(account || previewUnlocked)) return;
+    const panel = fields();
+    const list = library.playlists.find(item => item.id === playlistId);
+    panel.append(
+      actionButton(song.liked ? 'Remove from Liked Songs' : 'Add to Liked Songs', async () => {
+        await patchItem('song', id, {liked:!song.liked});
+        sheet.close();
+      }),
+      actionButton('Edit song', () => editDetails('song', song)),
+      actionButton('Edit audio', () => openAudioEditor(song)),
+      actionButton('Add to playlist', () => chooseDestination(song, 'playlist')),
+      actionButton(song.albumId ? 'Move to another album' : 'Add to album', () => chooseDestination(song, 'album'))
+    );
+    if (list) panel.append(actionButton('Remove from this playlist', async () => {
+      await patchItem('playlist', list.id, item => ({songIds:(item.songIds || []).filter(track => track !== id)}));
+      sheet.close();
+    }));
+    if (libraryDetail?.view === 'Albums' && visible.length > 1) {
+      const position = visible.findIndex(item => item.id === id);
+      for (const [label, offset] of [['Move up in album', -1], ['Move down in album', 1]]) {
+        if (position < 0 || !visible[position + offset]) continue;
+        panel.append(actionButton(label, async () => {
+          const tracks = [...visible];
+          [tracks[position], tracks[position + offset]] = [tracks[position + offset], tracks[position]];
+          await saveAlbumOrder(tracks);
+          sortModes.set(viewSortKey(), 'Custom order');
+          render();
+          sheet.close();
+        }));
+      }
+    }
+    panel.append(actionButton('Remove from library', () => {
+      const confirm = fields();
+      confirm.append('Remove this song from your library and playlists?', actionButton('Remove song', async () => {
+        const user = account?.user.id;
+        for (const list of library.playlists.filter(item => item.songIds?.includes(id))) {
+          await patchItem('playlist', list.id, item => ({songIds:(item.songIds || []).filter(track => track !== id)}), user);
+        }
+        await patchItem('song', id, null, user);
+        sheet.close();
+      }, true));
+      showSheet(song.title, confirm);
+    }, true));
+    showSheet(song.title, panel);
+  }
+  async function saveAlbumOrder(tracks) {
+    if (localPreview) {
+      tracks.forEach((song, index) => { song.order = index + 1; });
+      return;
+    }
+    const user = account.user.id;
+    const albumId = libraryDetail.key;
+    const query = new URLSearchParams({user_id:'eq.' + user, kind:'eq.song', select:'item_id,payload'});
+    const records = await cloudRequest('/rest/v1/music_sync_items?' + query, 'GET', undefined, true);
+    const songs = new Map(records.filter(row => row.payload?.albumId === albumId).map(row => [row.item_id, row.payload]));
+    if (account?.user.id !== user || tracks.length !== songs.size || tracks.some(song => !songs.has(song.id))) {
+      await refresh();
+      throw new Error('Album changed');
+    }
+    await cloudRequest('/rest/v1/music_sync_items?on_conflict=user_id,kind,item_id', 'POST',
+      tracks.map((song, index) => ({user_id:user, kind:'song', item_id:song.id,
+        payload:{...songs.get(song.id), order:index + 1}})), true, {Prefer:'resolution=merge-duplicates'});
+    await refresh();
+  }
+  byId('player-more').onclick = () => openSongOptions(queue[index]?.id, activePlaylist()?.id);
+  byId('artist-cover').onclick = () => {
+    const artist = libraryDetail?.key;
+    const user = account?.user.id;
+    const panel = fields();
+    const image = Object.assign(document.createElement('input'), {type:'file', accept:'image/*'});
+    panel.append(field('Artist picture', image), actionButton('Save picture', async () => {
+      if (!image.files[0]) { sheetStatus.textContent = 'Choose a picture.'; return; }
+      const artPath = await selectedArtwork(image, user);
+      if (localPreview) {
+        (library.artistPictures ||= Object.create(null))[artist.toLowerCase()] = {artUrl:artPath};
+        render();
+      } else {
+        if (account?.user.id !== user) throw new Error('Session changed');
+        await cloudRequest('/rest/v1/music_sync_items?on_conflict=user_id,kind,item_id', 'POST',
+          [{user_id:user, kind:'settings', item_id:'artist-picture:' + artist, payload:{artist, artPath}}],
+          true, {Prefer:'resolution=merge-duplicates'});
+        await refresh();
+      }
+      sheet.close();
+    }));
+    showSheet(artist, panel);
+  };
+  function makeWave(buffer) {
+    const length = buffer.length;
+    const channels = buffer.numberOfChannels;
+    const size = length * channels * 2;
+    const bytes = new ArrayBuffer(44 + size);
+    const view = new DataView(bytes);
+    const text = (offset, value) => [...value].forEach((char, n) => view.setUint8(offset + n, char.charCodeAt(0)));
+    text(0, 'RIFF'); view.setUint32(4, 36 + size, true);
+    text(8, 'WAVE'); text(12, 'fmt '); view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); view.setUint16(22, channels, true);
+    view.setUint32(24, buffer.sampleRate, true);
+    view.setUint32(28, buffer.sampleRate * channels * 2, true);
+    view.setUint16(32, channels * 2, true); view.setUint16(34, 16, true);
+    text(36, 'data'); view.setUint32(40, size, true);
+    const samples = Array.from({length:channels}, (_, channel) => buffer.getChannelData(channel));
+    for (let frame = 0; frame < length; frame++) {
+      for (let channel = 0; channel < channels; channel++) {
+        const sample = Math.max(-1, Math.min(1, samples[channel][frame]));
+        view.setInt16(44 + (frame * channels + channel) * 2, sample * (sample < 0 ? 32768 : 32767), true);
+      }
+    }
+    return new Blob([bytes], {type:'audio/wav'});
+  }
+  async function openAudioEditor(song) {
+    const Context = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!song.audioUrl || !Context) {
+      showSheet('Edit audio', document.createTextNode('Audio editing needs a loaded track and Web Audio support.'));
+      return;
+    }
+    const loading = document.createTextNode('Loading audio...');
+    showSheet('Edit audio', loading);
+    let buffer;
+    try {
+      const response = await fetch(song.audioUrl);
+      if (!response.ok) throw new Error('Audio unavailable');
+      buffer = await new Context(1, 1, 44100).decodeAudioData(await response.arrayBuffer());
+    } catch {
+      if (sheet.open && sheetBody.firstChild === loading) {
+        loading.textContent = 'Could not load this track for editing. Try again.';
+      }
+      return;
+    }
+    if (!sheet.open || sheetBody.firstChild !== loading) return;
+    const panel = fields();
+    const start = Object.assign(document.createElement('input'), {type:'number', min:0, max:buffer.duration, step:'any', value:0});
+    const end = Object.assign(document.createElement('input'), {type:'number', min:0, max:buffer.duration, step:'any', value:buffer.duration});
+    const speed = Object.assign(document.createElement('input'), {type:'range', min:.25, max:3, step:.05, value:1});
+    const reverb = Object.assign(document.createElement('input'), {type:'range', min:0, max:100, value:0});
+    const speedLabel = document.createElement('output');
+    const reverbLabel = document.createElement('output');
+    speed.oninput = () => { speedLabel.textContent = 'Speed ' + speed.value + '×'; };
+    reverb.oninput = () => { reverbLabel.textContent = 'Reverb ' + reverb.value + '%'; };
+    speed.oninput(); reverb.oninput();
+    const preview = Object.assign(document.createElement('audio'), {controls:true, hidden:true});
+    const download = Object.assign(document.createElement('a'), {textContent:'Download edited WAV', hidden:true});
+    let url;
+    sheet.addEventListener('close', () => {
+      preview.pause();
+      if (url) URL.revokeObjectURL(url);
+    }, {once:true});
+    panel.append(field('Trim start (seconds)', start), field('Trim end (seconds)', end),
+      field(speedLabel, speed), field(reverbLabel, reverb),
+      actionButton('Render preview', async () => {
+        const from = start.valueAsNumber;
+        const to = Math.min(end.valueAsNumber, buffer.duration);
+        const rate = speed.valueAsNumber;
+        const wet = reverb.valueAsNumber / 100;
+        if (!(from >= 0 && to > from)) { sheetStatus.textContent = 'Choose a trim end after the start.'; return; }
+        const length = Math.ceil(((to - from) / rate + (wet ? .9 : 0)) * buffer.sampleRate);
+        const channels = Math.min(2, buffer.numberOfChannels);
+        if (length * channels > 32000000) { sheetStatus.textContent = 'Trim this track to a shorter section before rendering.'; return; }
+        sheetStatus.textContent = 'Rendering preview...';
+        const context = new Context(channels, length, buffer.sampleRate);
+        const source = context.createBufferSource();
+        source.buffer = buffer;
+        source.playbackRate.value = rate;
+        source.connect(context.destination);
+        if (wet) {
+          const decay = context.createBuffer(channels, Math.ceil(.9 * buffer.sampleRate), buffer.sampleRate);
+          for (let channel = 0; channel < channels; channel++) {
+            const samples = decay.getChannelData(channel);
+            for (let n = 0; n < samples.length; n++) {
+              samples[n] = (Math.random() * 2 - 1) * ((1 - n / samples.length) ** 3);
+            }
+          }
+          const echo = context.createConvolver();
+          const level = context.createGain();
+          echo.buffer = decay;
+          level.gain.value = wet * .55;
+          source.connect(echo).connect(level).connect(context.destination);
+        }
+        source.start(0, from, to - from);
+        const rendered = await context.startRendering();
+        if (!sheet.open || !sheetBody.contains(panel)) return;
+        if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(makeWave(rendered));
+        preview.src = download.href = url;
+        download.download = song.title.replace(/[\\/:*?"<>|]/g, '_') + ' (edited).wav';
+        preview.hidden = download.hidden = false;
+        sheetStatus.textContent = '';
+      }), preview, download);
+    preview.onplay = () => player.pause();
+    showSheet('Edit audio', panel);
+  }
+
+  if (localPreview) {
+    library = {
+      songs: [
+        {id: 'preview-1', title: 'Midnight Drive', artist: 'Sample Artist', albumId: JSON.stringify(['Night Lights', 'Sample Artist']), album: 'Night Lights', order:1, liked: true},
+        {id: 'preview-2', title: 'Blue Hour', artist: 'Sample Artist', albumId: JSON.stringify(['Night Lights', 'Sample Artist']), album: 'Night Lights', order:2},
+        {id: 'preview-3', title: 'Afterglow', artist: 'Sample Artist', albumId: JSON.stringify(['City Lights', 'Sample Artist']), album: 'City Lights'}
+      ],
+      albums: ['Night Lights', 'City Lights'].map(title => ({id: JSON.stringify([title, 'Sample Artist']), title, artist: 'Sample Artist'})),
+      playlists: [{id: 'preview-list', title: 'Late Night Mix', songIds: ['preview-1', 'preview-2']}]
+    };
+    render();
+    if (deviceFramePreview) {
+      document.body.style.paddingTop = '64px';
+      document.querySelector('footer').style.paddingBottom = '25px';
+      byId('expanded').style.paddingTop = '54px';
+    }
+  } else {
+    render();
+    restoreAccount();
+  }
+</script>
+</html>

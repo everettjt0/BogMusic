@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="referrer" content="origin">
+<title>Sign in to Bog Music for Windows</title>
+<button id="login">Continue with Google</button>
+<p id="status" role="status"></p>
+<script src="/pocketbase.umd.js"></script>
+<script>
+const login = document.getElementById('login');
+const status = document.getElementById('status');
+const [port, nonce] = location.hash.slice(1).split(':');
+history.replaceState(null, '', location.pathname);
+const valid = /^\d{4,5}$/.test(port) && /^[a-f0-9]{64}$/.test(nonce);
+login.disabled = !valid;
+if (!valid) status.textContent = 'Start sign-in from the Windows app.';
+login.onclick = async () => {
+  login.disabled = true;
+  try {
+    const client = new PocketBase(location.origin, null);
+    const result = await client.collection('users').authWithOAuth2({provider:'google'});
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = 'http://127.0.0.1:' + port + '/desktop/' + nonce + '/';
+    const token = document.createElement('input');
+    token.type = 'hidden';
+    token.name = 'token';
+    token.value = result.token;
+    form.append(token);
+    document.body.append(form);
+    form.submit();
+  } catch {
+    status.textContent = 'Google sign-in failed. Try again.';
+    login.disabled = false;
+  }
+};
+</script>

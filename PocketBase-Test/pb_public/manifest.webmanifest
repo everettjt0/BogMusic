@@ -1,0 +1,13 @@
+{
+  "id": "/",
+  "name": "Bog Music",
+  "short_name": "Bog Music",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#191919",
+  "background_color": "#191919",
+  "icons": [
+    {"src": "/bog-music-icon-v2.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

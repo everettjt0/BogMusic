@@ -1,0 +1,12 @@
+__pycache__/
+pb_data/
+.env
+.env.*
+*.mp3
+*.db
+*.db-*
+*.zip
+*.exe
+converter-bin/
+PocketBase-Test/pb_public/index.html
+HostedMusic/PocketBase-Netlify/
