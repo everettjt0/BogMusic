@@ -290,7 +290,7 @@ $window = Read-Layout @'
         </DockPanel>
       </Grid>
     </Border>
-    <Border x:Name="Sidebar" DockPanel.Dock="Left" Width="215" Background="#242424" Padding="15,18" BorderBrush="#353535" BorderThickness="0,0,1,0">
+    <Border x:Name="Sidebar" DockPanel.Dock="Left" Width="215" Background="#242424" Padding="15,18,15,0" BorderBrush="#353535" BorderThickness="0,0,1,0">
       <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
         <Button x:Name="Home" Background="Transparent" HorizontalContentAlignment="Left"><StackPanel Orientation="Horizontal"><!-- Icon:Home:19:0,0,10,0 --><TextBlock Text="Home"/></StackPanel></Button>
         <Button x:Name="Search" Background="Transparent" HorizontalContentAlignment="Left"><StackPanel Orientation="Horizontal"><!-- Icon:Search:19:0,0,10,0 --><TextBlock Text="Search"/></StackPanel></Button>
@@ -308,7 +308,7 @@ $window = Read-Layout @'
       </StackPanel></ScrollViewer>
     </Border>
     <Grid>
-    <DockPanel x:Name="LibraryView" Margin="27,21,27,15">
+    <DockPanel x:Name="LibraryView" Margin="27,21,27,0">
       <TextBlock x:Name="Notice" DockPanel.Dock="Bottom" Foreground="#CCCCCC" TextWrapping="Wrap" Visibility="Collapsed"/>
       <DockPanel DockPanel.Dock="Top">
         <Button DockPanel.Dock="Right" Visibility="Collapsed" VerticalAlignment="Top" x:Name="CreatePlaylist" HorizontalContentAlignment="Left"><StackPanel Orientation="Horizontal"><!-- Icon:Add:19:0,0,10,0 --><TextBlock Text="Create Playlist"/></StackPanel></Button>
