@@ -1,6 +1,13 @@
 ﻿param([string]$DataDirectory = (Join-Path $env:LOCALAPPDATA 'PersonalMusicApp'), [switch]$SmokeTest)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
+if (-not $SmokeTest) {
+    Add-Type -Name TaskbarIdentity -Namespace BogMusic -MemberDefinition @'
+[System.Runtime.InteropServices.DllImport("shell32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
+'@
+    $null = [BogMusic.TaskbarIdentity]::SetCurrentProcessExplicitAppUserModelID('EverettJT0.BogMusic')
+}
 $null = New-Item -ItemType Directory -Path $DataDirectory -Force
 $db = Join-Path $DataDirectory 'library.json'
 $libraryRoot = $DataDirectory
