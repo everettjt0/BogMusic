@@ -1808,6 +1808,73 @@ function Show-Page($target, $id = '', [switch]$Returning, $SearchText = '') {
 }
 $script:musicSession = $null
 $musicCloudUrl = 'https://bogs-pc.tailc5f641.ts.net'
+$installedVersion = [version]'1.0.0'
+
+function Update-WindowsReleasePrompt {
+    if ($script:showingReleasePrompt) { return }
+    if ($script:releaseCheck) {
+        if (-not $script:releaseCheck.handle.IsCompleted) { return }
+        try {
+            $release = $script:releaseCheck.worker.EndInvoke($script:releaseCheck.handle)[0]
+        } catch {
+            $release = $null
+        } finally {
+            $script:releaseCheck.worker.Dispose()
+            $script:releaseCheck = $null
+        }
+        $version = $null
+        if ($release -and [version]::TryParse([string]$release.version, [ref]$version) -and
+            $version -gt $installedVersion -and
+            (-not $script:dismissedRelease -or $version -gt $script:dismissedRelease)) {
+            $script:dismissedRelease = $version
+            $script:showingReleasePrompt = $true
+            try { Show-WindowsReleasePrompt $version }
+            finally { $script:showingReleasePrompt = $false }
+        }
+    }
+    $now = [datetime]::UtcNow
+    if (-not $window.IsVisible -or ($script:nextReleaseCheck -and $now -lt $script:nextReleaseCheck)) { return }
+    $script:nextReleaseCheck = $now.AddSeconds(10)
+    $worker = [PowerShell]::Create()
+    $null = $worker.AddScript({
+        param($url)
+        Invoke-RestMethod $url -Headers @{'Cache-Control'='no-cache'} -TimeoutSec 5 -ErrorAction Stop
+    }).AddArgument("$musicCloudUrl/windows-update.json")
+    $script:releaseCheck = @{worker=$worker;handle=$worker.BeginInvoke()}
+}
+
+function Show-WindowsReleasePrompt($version) {
+    $dialog = [Windows.Window]::new()
+    $dialog.Owner = $window
+    $dialog.WindowStartupLocation = 'CenterOwner'
+    $dialog.ResizeMode = 'NoResize'
+    $dialog.SizeToContent = 'Height'
+    $dialog.Width = 420
+    $dialog.Title = 'Update Available!'
+    $dialog.Background = '#242424'
+    $dialog.Foreground = '#F4F4F4'
+    $panel = [Windows.Controls.StackPanel]::new()
+    $panel.Margin = '24'
+    $dialog.Content = $panel
+    $null = $panel.Children.Add((New-Label 'Update Available!' 24))
+    $message = New-Label "BogMusic $version is ready to download." 15
+    $message.TextWrapping = 'Wrap'
+    $null = $panel.Children.Add($message)
+    $buttons = [Windows.Controls.StackPanel]::new()
+    $buttons.Orientation = 'Horizontal'
+    $buttons.Margin = '0,14,0,0'
+    $null = $panel.Children.Add($buttons)
+    $update = New-Button 'Update' { param($sender) [Windows.Window]::GetWindow($sender).DialogResult = $true }
+    $update.IsDefault = $true
+    $null = $buttons.Children.Add($update)
+    $later = New-Button 'Remind Me Later' { param($sender) [Windows.Window]::GetWindow($sender).DialogResult = $false }
+    $later.IsCancel = $true
+    $null = $buttons.Children.Add($later)
+    if ($dialog.ShowDialog()) {
+        try { Start-Process "$musicCloudUrl/BogMusic-Windows.zip" -ErrorAction Stop }
+        catch { Show-Notice 'Could not open the BogMusic download.' }
+    }
+}
 . (Join-Path $PSScriptRoot 'MusicPocketSignIn.ps1')
 
 $script:rememberMusicSession = $false
@@ -2001,6 +2068,7 @@ $cloudTimer.Add_Tick({ Complete-PocketSignIn })
 $librarySyncTimer = New-Object Windows.Threading.DispatcherTimer
 $librarySyncTimer.Interval = [TimeSpan]::FromMilliseconds(500)
 $librarySyncTimer.Add_Tick({ Update-PocketRealtime; Update-CloudUpload })
+$librarySyncTimer.Add_Tick({ Update-WindowsReleasePrompt })
 
 $script:listening = @{}
 $script:lastListeningTick = [DateTime]::UtcNow
@@ -4266,6 +4334,7 @@ finally {
     $timer.Stop()
     $cloudTimer.Stop()
     $librarySyncTimer.Stop()
+    if ($script:releaseCheck) { $script:releaseCheck.worker.Dispose() }
     Stop-PocketRealtime
     Save-ListeningData
     if ($script:cloudUpload) { $script:cloudUpload.worker.Dispose() }
