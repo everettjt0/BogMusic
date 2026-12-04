@@ -1824,11 +1824,12 @@ function Update-WindowsReleasePrompt {
         }
         $version = $null
         if ($release -and [version]::TryParse([string]$release.version, [ref]$version) -and
+            $release.sha256 -match '^[a-fA-F0-9]{64}$' -and
             $version -gt $installedVersion -and
             (-not $script:dismissedRelease -or $version -gt $script:dismissedRelease)) {
             $script:dismissedRelease = $version
             $script:showingReleasePrompt = $true
-            try { Show-WindowsReleasePrompt $version }
+            try { Show-WindowsReleasePrompt $version $release.sha256 }
             finally { $script:showingReleasePrompt = $false }
         }
     }
@@ -1843,7 +1844,7 @@ function Update-WindowsReleasePrompt {
     $script:releaseCheck = @{worker=$worker;handle=$worker.BeginInvoke()}
 }
 
-function Show-WindowsReleasePrompt($version) {
+function Show-WindowsReleasePrompt($version, $sha256) {
     $dialog = [Windows.Window]::new()
     $dialog.Owner = $window
     $dialog.WindowStartupLocation = 'CenterOwner'
@@ -1857,7 +1858,7 @@ function Show-WindowsReleasePrompt($version) {
     $panel.Margin = '24'
     $dialog.Content = $panel
     $null = $panel.Children.Add((New-Label 'Update Available!' 24))
-    $message = New-Label "BogMusic $version is ready to download." 15
+    $message = New-Label "BogMusic $version is available. The app will close and reopen after updating." 15
     $message.TextWrapping = 'Wrap'
     $null = $panel.Children.Add($message)
     $buttons = [Windows.Controls.StackPanel]::new()
@@ -1871,8 +1872,15 @@ function Show-WindowsReleasePrompt($version) {
     $later.IsCancel = $true
     $null = $buttons.Children.Add($later)
     if ($dialog.ShowDialog()) {
-        try { Start-Process "$musicCloudUrl/BogMusic-Windows.zip" -ErrorAction Stop }
-        catch { Show-Notice 'Could not open the BogMusic download.' }
+        try {
+            $stage = Join-Path ([IO.Path]::GetTempPath()) ('BogMusic-Update-' + [guid]::NewGuid().ToString('N'))
+            $null = [IO.Directory]::CreateDirectory($stage)
+            $updater = Join-Path $stage 'Update-BogMusic.ps1'
+            Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Update-BogMusic.ps1') -Destination $updater -ErrorAction Stop
+            $arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$updater`" -InstallFolder `"$PSScriptRoot`" -AppProcessId $PID -ExpectedHash $sha256 -ExpectedVersion $version"
+            Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList $arguments -WindowStyle Hidden -ErrorAction Stop
+            $window.Close()
+        } catch { Show-Notice 'Could not start the BogMusic updater.' }
     }
 }
 . (Join-Path $PSScriptRoot 'MusicPocketSignIn.ps1')
