@@ -14,8 +14,10 @@ internal static class MusicLauncher
             string script = Path.Combine(folder, "MusicApp.ps1");
             if (!File.Exists(script))
             {
-                throw new FileNotFoundException("Extract all files from the ZIP and keep MusicApp.ps1 next to Start-Music.exe.");
+                throw new FileNotFoundException("Extract all files from the ZIP and keep MusicApp.ps1 next to the BogMusic launcher.");
             }
+
+            RegisterStartMenuShortcut(folder);
 
             string powershell = Path.Combine(
                 Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
@@ -45,8 +47,36 @@ internal static class MusicLauncher
         }
     }
 
+    private static void RegisterStartMenuShortcut(string folder)
+    {
+        try
+        {
+            string programs = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
+            if (string.IsNullOrEmpty(programs)) return;
+
+            string executable = Application.ExecutablePath;
+            string shortcutPath = Path.Combine(programs, "BogMusic.lnk");
+            dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+            dynamic shortcut = shell.CreateShortcut(shortcutPath);
+            if (File.Exists(shortcutPath) &&
+                string.Equals((string)shortcut.TargetPath, executable, StringComparison.OrdinalIgnoreCase)) return;
+
+            shortcut.TargetPath = executable;
+            shortcut.WorkingDirectory = folder;
+            shortcut.Arguments = "";
+            shortcut.IconLocation = executable + ",0";
+            shortcut.Description = "Launch BogMusic";
+            shortcut.Save();
+        }
+        catch (Exception error)
+        {
+            // Start menu registration is optional when Windows restricts the folder.
+            Trace.TraceWarning("Could not register BogMusic in Start: {0}", error.Message);
+        }
+    }
+
     private static void ShowError(string message)
     {
-        MessageBox.Show(message, "Music", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        MessageBox.Show(message, "BogMusic", MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 }

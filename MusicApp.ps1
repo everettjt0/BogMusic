@@ -1815,7 +1815,7 @@ function Show-Page($target, $id = '', [switch]$Returning, $SearchText = '') {
 }
 $script:musicSession = $null
 $musicCloudUrl = 'https://bogs-pc.tailc5f641.ts.net'
-$installedVersion = [version]'1.0.0'
+$installedVersion = [version]'1.0.1'
 
 function Update-WindowsReleasePrompt {
     if ($script:showingReleasePrompt) { return }
